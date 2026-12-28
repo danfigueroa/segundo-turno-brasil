@@ -13,7 +13,7 @@ Princípios:
 - **Confiável sob pico**: o tráfego se concentra em uma única noite.
 - **Acessível**: WCAG AA, sem depender só de cor.
 - **Código de qualidade**: arquitetura limpa, tipagem estrita, testes.
-- **Fiel ao design**: o desenho no Claude Design (https://claude.ai/artifact/QKqh5fDsjtfYyH7ZVGagxU) é a **fonte da verdade** visual — cores, tipografia, layout, textos e espaçamentos exatamente iguais, em celular e desktop. Não adicionar, remover nem "melhorar" elementos por conta própria; se uma regra deste arquivo conflitar com o design, vale o design (e este arquivo deve ser atualizado).
+- **Fiel ao design**: o desenho no Claude Design (https://claude.ai/artifact/QKqh5fDsjtfYyH7ZVGagxU) é a **fonte da verdade** visual — cores, tipografia, layout, textos e espaçamentos exatamente iguais, em celular e desktop. Não adicionar, remover nem "melhorar" elementos por conta própria; se uma regra deste arquivo conflitar com o design, vale o design (e este arquivo deve ser atualizado). **Exceção atual:** as telas das ADRs 0033 a 0036 foram aprovadas no próprio site e ainda não estão no Claude Design; nelas, vale o que está publicado.
 
 ## Stack
 
@@ -146,6 +146,24 @@ Regras:
 - **Orçamento:** JS inicial ≈ 120 KB gzip (≈ 124 KB com os textos em pt-BR, ADR 0030), somando o `index` e os chunks que ele importa estaticamente (malhas municipais e mapas por continente ficam em chunks sob demanda). Hoje ≈ 121 KB; `pnpm size` falha acima de 124 KiB, também no CI (ADR 0005). Nada de bibliotecas pesadas no bundle inicial.
 - **Primeiro paint (ADR 0021):** o build pré-renderiza a tela de carregamento (`layout/LoadingScreen.tsx`, via `src/shell.tsx` e `scripts/prerender-shell.ts`) no `index.html` e faz preload da fonte; listas por cidade e por país e o Vercel Analytics carregam sob demanda; tocar numa UF já baixa a malha municipal dela.
 
+## Diretrizes de design e skills
+
+Regras completas, com a lista de verificação antes de publicar, em `docs/design-guidelines.md`. **Ler antes de criar ou mudar uma tela.** O essencial:
+
+- O lugar é o título; percentual e votos vêm logo abaixo, juntos; cada informação aparece uma vez.
+- "Lidera", "Mais votado" e "Venceu" não são sinônimos; com 100% apurado, nada de "ao vivo".
+- Cor sempre com sigla, número ou legenda. Texto pequeno em `--text-secondary`, nunca em `--text-muted`.
+- Uma animação de entrada por página; hover só antecipa o que o toque e as listas também mostram.
+- Reservar o espaço do que ainda vai carregar (sem deslocar a página).
+
+Skills de apoio (as regras deste arquivo valem mais do que elas):
+
+- `frontend-design`: antes de desenhar ou redesenhar uma tela.
+- `dataviz`: antes de criar gráfico ou mudar cor de partido (rodar o validador da paleta).
+- `emil-design-eng`: ao criar ou ajustar animações.
+- `impeccable`: acabamento. Usar só as orientações em texto; não executar o programa que ela baixa.
+- `web-design-guidelines`: revisão da interface antes de publicar.
+
 ## Mobile first (requisito crítico)
 
 A maior parte do público acessa pelo **celular** — a experiência mobile **não pode** ser inferior à desktop.
@@ -222,6 +240,7 @@ Pendente:
 
 - Revisão das traduções por falantes nativos (em especial o japonês) e levar o seletor de idioma ao Claude Design.
 - `GET /api/og` (prévia de links com o placar atual), se valer a pena apesar do cache das redes (ADR 0018).
+- Arquivo inexistente em `/assets/` responde `200` com o `index.html` e cache de um ano: devolver `404`, para um acesso no meio de um deploy não guardar um arquivo quebrado.
 - Pinch-zoom/pan do mapa no mobile.
 - Testes e2e (Playwright) em viewports de celular; repetir o Lighthouse a cada mudança grande (28/12/2026, modo celular: 99 a 100 em desempenho, 100 nas demais notas).
 - Primeiro deploy de Preview: conferir `x-vercel-cache` e compressão (checklist em `docs/architecture.md`).
