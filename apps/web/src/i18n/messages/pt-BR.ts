@@ -241,6 +241,47 @@ export const ptBR = {
     meanwhile: 'Enquanto isso',
     firstRound: 'Ver o resultado do 1º turno',
   },
+  /** The pages of the other offices. */
+  elections: {
+    nav: 'Eleição',
+    offices: {
+      presidente: 'Presidente',
+      governador: 'Governadores',
+      senador: 'Senadores',
+      'deputado-federal': 'Deputados federais',
+      'deputado-estadual': 'Deputados estaduais',
+      prefeito: 'Prefeitos',
+      vereador: 'Vereadores',
+    },
+    /** "70 eleitos": the count comes formatted. */
+    elected: (count: number, formatted: string) =>
+      count === 1 ? `${formatted} eleito` : `${formatted} eleitos`,
+    runoff: 'Foi ao 2º turno',
+    annulled: 'Votos anulados',
+    /** Next in line for a seat of the party. */
+    alternate: 'Suplente',
+    byParty: 'Eleitos por partido',
+    votesByParty: 'Votos por partido',
+    whoWon: 'Quem foi eleito',
+    result: 'Resultado',
+    /** A place whose results name no winner. */
+    nobody:
+      'Os dados do TSE não apontam ninguém eleito aqui. A Justiça Eleitoral pode ter anulado a votação.',
+    noResult: 'Não há resultado deste cargo aqui.',
+    mapStates: 'Quem venceu em cada estado',
+    mapCities: 'Quem venceu em cada cidade',
+    mapStateSeats: 'O partido com mais eleitos em cada estado',
+    mapCitySeats: 'O partido com mais eleitos em cada cidade',
+    /** Cities in a race decided by the whole state. */
+    mapCityVotes: 'Os mais votados em cada cidade',
+    hover: 'Passe o mouse para ver o resultado. Clique para abrir.',
+    tap: 'Toque para abrir o resultado.',
+    legend: 'Escolha um partido para destacar no mapa',
+    otherParties: 'Outros partidos',
+    seeAll: (n: string) => `Ver todos (${n})`,
+    source: 'Resultado final · Fonte: TSE',
+    firstRoundVotes: 'Percentuais e votos do 1º turno.',
+  },
   /** The count analysis below the map. */
   insights: {
     outlook: 'Ainda dá virada?',
