@@ -25,6 +25,8 @@ const messages: Messages = {
     loading: 'Cargando resultados…',
     error: 'No se pudieron cargar los resultados ahora.',
     retry: 'Intentar de nuevo',
+    partFailed: 'No se pudo abrir esta parte del sitio.',
+    reload: 'Recargar',
     credit: 'Desarrollado por',
     follow: (host: string) => `Síguelo en vivo en ${host}`,
   },

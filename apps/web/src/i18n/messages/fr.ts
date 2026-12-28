@@ -24,6 +24,8 @@ const messages: Messages = {
     loading: 'Chargement des résultats…',
     error: 'Impossible de charger les résultats pour le moment.',
     retry: 'Réessayer',
+    partFailed: 'Impossible d’ouvrir cette partie du site.',
+    reload: 'Recharger',
     credit: 'Développé par',
     follow: (host: string) => `Suivez en direct sur ${host}`,
   },

@@ -25,6 +25,8 @@ const messages: Messages = {
     loading: 'Loading results…',
     error: 'The results could not be loaded right now.',
     retry: 'Try again',
+    partFailed: 'This part of the site could not be opened.',
+    reload: 'Reload',
     credit: 'Made by',
     follow: (host: string) => `Follow it live at ${host}`,
   },

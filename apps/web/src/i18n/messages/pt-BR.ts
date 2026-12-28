@@ -49,6 +49,9 @@ export const ptBR = {
     loading: 'Carregando resultados…',
     error: 'Não foi possível carregar os resultados agora.',
     retry: 'Tentar novamente',
+    /** A part of the site that did not download (`PageBoundary`). */
+    partFailed: 'Não foi possível abrir esta parte do site.',
+    reload: 'Recarregar',
     credit: 'Desenvolvido por',
     /** Link from the embed to the full site. */
     follow: (host: string) => `Acompanhe ao vivo em ${host}`,

@@ -24,6 +24,8 @@ const messages: Messages = {
     loading: '結果を読み込み中…',
     error: '現在、結果を読み込めません。',
     retry: '再試行',
+    partFailed: 'この部分を表示できませんでした。',
+    reload: '再読み込み',
     credit: '開発:',
     follow: (host: string) => `${host} でライブ速報を見る`,
   },
