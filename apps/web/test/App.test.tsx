@@ -50,6 +50,19 @@ describe('App', () => {
     expect(within(scoreboard).getByText('Lidera')).toBeInTheDocument();
   });
 
+  it('stops speaking of a live count once it is over', async () => {
+    mockFetch(() =>
+      Response.json(resultsResponse({ country: tally({ kind: 'country' }, 550, 250, 100) })),
+    );
+    renderApp();
+    const scoreboard = await screen.findByRole('region', { name: 'Brasil' });
+    expect(within(scoreboard).getByText('Venceu')).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'Os mais votados em cada estado' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/tempo real/)).not.toBeInTheDocument();
+  });
+
   it('puts the score of the scope on screen in the tab title', async () => {
     window.location.hash = '#/ba';
     mockFetch(() => Response.json(resultsResponse()));
@@ -271,7 +284,7 @@ describe('App abroad votes', () => {
       within(crumbs)
         .getAllByRole('button')
         .map((b) => b.textContent),
-    ).toEqual(['Brasil', 'Outros países', 'Portugal']);
+    ).toEqual(['Brasil', 'Outros países']);
     expect(within(scoreboard).getByText('Seções apuradas')).toBeInTheDocument();
     expect(
       within(scoreboard).getByRole('button', { name: 'Compartilhar Portugal' }),
