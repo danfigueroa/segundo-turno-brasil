@@ -16,10 +16,6 @@ interface Props {
   readonly onSelect: (selection: Selection) => void;
 }
 
-const BY_NAME = STATE_CODES.toSorted((a, b) =>
-  STATES[a].name.localeCompare(STATES[b].name, 'pt-BR'),
-);
-
 /** Copy differs between phones (touch, compact) and wide screens, as in the design. */
 function headingOf(
   selection: Selection,
@@ -47,7 +43,10 @@ export function StatesList({ data, finalists, selection, onSelect }: Props) {
   const [expanded, setExpanded] = useState(false);
   const wide = useMediaQuery('(min-width: 960px)');
   const region = regionOf(selection);
-  const codes = region ? BY_NAME.filter((code) => STATES[code].region === region) : BY_NAME;
+  // Biggest electorate first, like the lists of cities and of the other offices.
+  const codes = STATE_CODES.filter((code) => !region || STATES[code].region === region).toSorted(
+    (a, b) => data.states[b].electorate - data.states[a].electorate,
+  );
   const collapsible = !region;
   const { title, subtitle } = headingOf(selection, wide, m);
   const [first, second] = finalists;
@@ -155,6 +154,7 @@ function Row({ code, data, finalists, selected, decimals, onSelect }: RowProps) 
           data-leader={lead?.leader.number === r.number || undefined}
         >
           <span className={styles.shareName}>{r.shortName}</span> {f.percent(r.share)}
+          <span className={styles.shareVotes}>{m.common.votes(r.votes, f.votes(r.votes))}</span>
         </span>
       ))}
     </button>

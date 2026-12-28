@@ -170,6 +170,13 @@
   text-align: right;
 }
 
+.shareVotes {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
 .share[data-leader] {
   font-weight: 800;
 }
@@ -184,10 +191,10 @@
 
 /* "Lula 45,16%" on the left, "51,93% Flávio" on the right. */
 .share[data-side='second'] {
-  display: flex;
-  flex-direction: row-reverse;
-  justify-content: flex-start;
-  gap: 0.25em;
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: end;
+  column-gap: 0.25em;
 }
 
 .more {
@@ -200,6 +207,20 @@
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
+}
+
+.share[data-side='second'] .shareName {
+  grid-area: 1 / 2;
+}
+
+.share[data-side='second'] .shareVotes {
+  grid-column: 1 / -1;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: var(--surface-selected);
+  }
 }
 
 @media (min-width: 960px) {
@@ -226,7 +247,7 @@
   .columns,
   .row {
     display: grid;
-    grid-template-columns: minmax(220px, 1.3fr) minmax(200px, 2fr) 100px 100px 120px;
+    grid-template-columns: minmax(220px, 1.3fr) minmax(200px, 2fr) 130px 130px 120px;
     grid-template-areas: 'name bar first second lead';
     column-gap: 16px;
   }
