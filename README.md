@@ -1,12 +1,12 @@
 # Segundo Turno Brasil
 
-Site para acompanhar **ao vivo** a apuração do **2º turno da eleição presidencial de 25/10/2026**. Ele mostra quem lidera no Brasil, em cada região, estado, cidade e país do exterior, com mapas interativos e imagens prontas para postar nos Stories. Os dados são os oficiais do TSE e se atualizam sozinhos a cada ~60 segundos.
+Resultados das eleições brasileiras em mapas interativos: **presidente, governadores, senadores e deputados de 2026, prefeitos e vereadores de 2024**. O site nasceu para acompanhar **ao vivo** o 2º turno presidencial de 25/10/2026 e hoje mostra o resultado final no Brasil e em cada região, estado, cidade e país do exterior, com imagens prontas para postar nos Stories. Os dados são os oficiais do TSE.
 
 **No ar em [eleicao.danielfigueroa.dev](https://eleicao.danielfigueroa.dev).**
 
 ![Apuração ao vivo do 2º turno: placar nacional e mapa do Brasil com cada estado na cor de quem lidera](docs/images/ao-vivo.png)
 
-<sub>2º turno em modo de simulação (`DATA_SOURCE=simulation`), com 74% das seções apuradas. As demais imagens usam o resultado oficial do 1º turno.</sub>
+<sub>2º turno em modo de simulação (`DATA_SOURCE=simulation`), com 87% das seções apuradas: os números desta imagem e da análise da apuração não são reais. As demais imagens usam os resultados oficiais.</sub>
 
 ## O que dá para fazer no site
 
@@ -14,7 +14,7 @@ Site para acompanhar **ao vivo** a apuração do **2º turno da eleição presid
 
 Percentual e total de votos de cada finalista aparecem sempre, em qualquer abrangência. Logo abaixo vêm a diferença em pontos percentuais e em votos, as seções apuradas, os votos válidos, o comparecimento e os brancos e nulos. No 1º turno, o card lista também os demais candidatos.
 
-O mapa pinta cada estado com a cor de quem lidera, mais forte quanto maior a vantagem (5 faixas, de menos de 2 a mais de 20 pontos). As cores seguem o candidato, foram escolhidas para quem tem daltonismo e sempre vêm acompanhadas de números e rótulos. Durante a apuração, o botão "Abstenção" troca o mapa para a abstenção em cada estado.
+O mapa pinta cada estado com a cor de quem lidera, mais forte quanto maior a vantagem (5 faixas, de menos de 2 a mais de 20 pontos). As cores seguem o candidato, foram escolhidas para quem tem daltonismo e sempre vêm acompanhadas de números e rótulos. O botão "Abstenção" troca o mapa para a abstenção em cada estado.
 
 ![Resultado final do 1º turno no Brasil: card com o placar e os números-chave, mapa dos estados e legenda das faixas de vantagem](docs/images/brasil-1turno.png)
 
@@ -26,13 +26,13 @@ Tocar num estado abre o resultado dele, e o mapa passa a mostrar **os município
 
 ### Acompanhar o voto no exterior
 
-Os votos de brasileiros no exterior já entram no total do Brasil e também podem ser vistos à parte. Há um **mapa por país, um continente por vez**, com cada país na cor de quem lidera. Também há uma lista por país com busca e filtro por continente, e tocar num país abre o resultado completo dele.
+Os votos de brasileiros no exterior já entram no total do Brasil e também podem ser vistos à parte, em "Outros países". Há um **mapa por país, um continente por vez**, com cada país na cor de quem lidera. Também há uma lista por país com busca e filtro por continente, e tocar num país abre o resultado completo dele.
 
-![Exterior: mapa da Europa com cada país na cor de quem lidera, ao lado do card com o resultado no exterior](docs/images/exterior-mapa-paises.png)
+![Outros países: mapa da Europa com cada país na cor de quem lidera, ao lado do card com o resultado no exterior](docs/images/exterior-mapa-paises.png)
 
 ### Entender a apuração
 
-Na noite do 2º turno, a seção de análise responde às perguntas mais comuns:
+Durante a apuração, a seção de análise responde às perguntas mais comuns:
 
 - **Ainda dá virada?** Mostra quanto dos votos que faltam apurar quem está atrás precisa conquistar.
 - **Como a apuração evoluiu:** a curva de cada finalista, o ritmo em seções por minuto e a previsão de quando a apuração chega a 100%.
@@ -74,16 +74,18 @@ Imagem e vídeo vão pela folha de compartilhamento nativa (Instagram, WhatsApp�
 
 ### Outros detalhes
 
-- **Abas 2º turno e 1º turno:** até a apuração do 2º turno começar, o site abre no resultado final do 1º. Antes das 17h de 25/10, mostra uma contagem regressiva.
+- **Abas 2º turno e 1º turno:** o site abre no 2º turno, e o resultado do 1º fica a um toque.
 - **Links compartilháveis:** o turno e a abrangência ficam na URL (`/#/sp`, `/#/regiao/ne`, `/#/exterior`, `/#/1turno/ba/2927408`).
 - **Meu lugar:** "Fixar como minha cidade" (ou meu estado, meu país) cria um atalho com ★ na barra de abrangência, guardado só no navegador.
 - **Placar no título da aba:** dá para acompanhar com o site aberto em segundo plano.
 - **Em sete idiomas:** português, inglês, espanhol, francês, italiano, alemão e japonês, escolhidos pela bandeira no cabeçalho. O site abre no idioma do navegador, lembra a escolha, e as imagens, vídeos e links compartilhados saem no idioma escolhido (`/?lang=en#/sp`).
 - **Confiável na noite da eleição:**
-  - o placar se atualiza sozinho a cada 60 segundos, e o navegador não baixa nada quando os dados não mudaram;
+  - durante a apuração, o placar se atualiza sozinho a cada 60 segundos, e o navegador não baixa nada quando os dados não mudaram;
   - o CDN absorve o tráfego, e a API só consulta o TSE quando o cache expira;
-  - se o TSE oscilar, o site continua mostrando o último dado bom com o horário dele.
-- **Leve e acessível:** cerca de 116 KB de JS inicial (gzip), com orçamento verificado no CI. Os mapas carregam sob demanda, o mapa navega por teclado, há contraste AA e o site respeita `prefers-reduced-motion`.
+  - se o TSE oscilar, o site continua mostrando o último dado bom com o horário dele;
+  - eleições encerradas ficam guardadas no projeto e não dependem do TSE.
+- **Leve e acessível:** cerca de 121 KB de JS inicial (gzip), com orçamento verificado no CI. Os mapas carregam sob demanda, o mapa navega por teclado, há contraste AA e o site respeita `prefers-reduced-motion`.
+- **Lighthouse no celular (28/12/2026):** 99 a 100 em desempenho e 100 em acessibilidade, boas práticas e SEO, medido em três páginas: presidente, governadores e prefeitos de Minas Gerais.
 
 ## Como funciona
 
@@ -91,12 +93,13 @@ Imagem e vídeo vão pela folha de compartilhamento nativa (Instagram, WhatsApp�
 Navegador (React)  ──polling ~60s──▶  CDN Vercel  ──cache expirado──▶  Função /api/* (TypeScript)  ──▶  TSE
 ```
 
-- **API** (`apps/api`): funções da Vercel que leem os JSON públicos do TSE, validam com zod e respondem num contrato próprio. Não há banco de dados nem cron, e o cache do CDN define o ritmo das consultas. Rotas:
+- **API** (`apps/api`): funções da Vercel que leem os JSON públicos do TSE, validam com zod e respondem num contrato próprio. Não há banco de dados nem cron, e o cache do CDN define o ritmo das consultas. A eleição presidencial encerrada sai de um arquivo do projeto, sem consultar o TSE. Rotas:
   - `/api/results`: Brasil, exterior e as 27 UFs;
   - `/api/abroad`: exterior por país e por cidade;
   - `/api/cities`: municípios de uma UF, com busca incremental;
   - `/api/history`: curva da apuração.
 - **Web** (`apps/web`): React + Vite.
+  - Os outros cargos são arquivos JSON estáticos em `apps/web/public/data`, gerados dos dados abertos do TSE.
   - Os mapas são pré-projetados no build a partir das malhas do IBGE e do Natural Earth, então nada de d3 vai para o navegador.
   - A imagem de compartilhamento é desenhada em Canvas no próprio aparelho.
 - **Contrato e domínio** (`packages/`): tipos e regras compartilhados entre back e front.
@@ -115,11 +118,11 @@ pnpm dev                                 # web em http://localhost:5173, API em 
 
 ### Fontes de dados (`DATA_SOURCE`)
 
-| Valor        | Uso                                                                                    |
-| ------------ | -------------------------------------------------------------------------------------- |
-| `simulation` | 2º turno simulado "ao vivo" a partir do 1º turno (só os 2 finalistas); 1º turno final. |
-| `fixture`    | Resultado final do 1º turno de 2026, estático (offline).                               |
-| `tse`        | TSE ao vivo (produção): 2º turno (6258) e 1º turno (6257).                             |
+| Valor        | Uso                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------- |
+| `simulation` | 2º turno simulado "ao vivo" a partir do 1º turno (só os 2 finalistas); 1º turno final.                     |
+| `fixture`    | Resultado final do 1º turno de 2026, estático (offline).                                                   |
+| `tse`        | Produção: TSE ao vivo; o 1º (6257) e o 2º turno (6258) de 2026, já encerrados, saem do arquivo do projeto. |
 
 Todas as variáveis estão em [`apps/api/.env.example`](apps/api/.env.example).
 
@@ -129,19 +132,22 @@ A curva e o ritmo da apuração do 2º turno (`GET /api/history`) ficam num arqu
 
 ## Scripts
 
-| Comando                             | O que faz                                                            |
-| ----------------------------------- | -------------------------------------------------------------------- |
-| `pnpm dev`                          | API (tsx watch) + web (Vite) em paralelo                             |
-| `pnpm test`                         | Vitest em todos os pacotes                                           |
-| `pnpm lint`                         | ESLint                                                               |
-| `pnpm format:check`                 | Prettier                                                             |
-| `pnpm typecheck`                    | `tsc` em todos os pacotes                                            |
-| `pnpm build`                        | Build da web + `.vercel/output` (Build Output API da Vercel)         |
-| `pnpm --filter @stb/web map:build`  | Regera o mapa pré-projetado a partir do IBGE                         |
-| `pnpm --filter @stb/web map:world`  | Regera os mapas por continente do Exterior                           |
-| `pnpm --filter @stb/web map:cities` | Regera as malhas municipais (`--download` baixa do IBGE)             |
-| `pnpm --filter @stb/web og:build`   | Regera a imagem de prévia de links (`public/og.png`)                 |
-| `pnpm --filter @stb/web data:2022`  | Regera o 2º turno de 2022 usado na comparação (dados abertos do TSE) |
+| Comando                                        | O que faz                                                            |
+| ---------------------------------------------- | -------------------------------------------------------------------- |
+| `pnpm dev`                                     | API (tsx watch) + web (Vite) em paralelo                             |
+| `pnpm test`                                    | Vitest em todos os pacotes                                           |
+| `pnpm lint`                                    | ESLint                                                               |
+| `pnpm format:check`                            | Prettier                                                             |
+| `pnpm typecheck`                               | `tsc` em todos os pacotes                                            |
+| `pnpm build`                                   | Build da web + `.vercel/output` (Build Output API da Vercel)         |
+| `pnpm smoke`                                   | Executa as funções empacotadas (após o build)                        |
+| `pnpm size`                                    | Confere o orçamento do JS inicial (após o build)                     |
+| `pnpm --filter @stb/api archive:build <pasta>` | Regera as eleições encerradas (dados abertos do TSE)                 |
+| `pnpm --filter @stb/web map:build`             | Regera o mapa pré-projetado a partir do IBGE                         |
+| `pnpm --filter @stb/web map:world`             | Regera os mapas por continente do Exterior                           |
+| `pnpm --filter @stb/web map:cities`            | Regera as malhas municipais (`--download` baixa do IBGE)             |
+| `pnpm --filter @stb/web og:build`              | Regera a imagem de prévia de links (`public/og.png`)                 |
+| `pnpm --filter @stb/web data:2022`             | Regera o 2º turno de 2022 usado na comparação (dados abertos do TSE) |
 
 ## Estrutura
 
