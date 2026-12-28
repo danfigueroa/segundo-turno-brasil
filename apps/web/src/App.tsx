@@ -19,6 +19,7 @@ import { LiveBadge } from './features/status/LiveBadge';
 import { StaleWarning, UpdateNote } from './features/status/UpdateStatus';
 import { useI18n } from './i18n/i18n-context';
 import { DEFAULT_I18N, type I18n } from './i18n/i18n';
+import { ElectionNav } from './layout/ElectionNav';
 import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
 import { LoadingScreen } from './layout/LoadingScreen';
@@ -227,6 +228,11 @@ export function App() {
         <LiveBadge round={round} country={data.country} />
         {wide && <RoundTabs round={round} onChange={changeRound} compact />}
       </Header>
+      <ElectionNav
+        office="presidente"
+        uf={uf}
+        ibge={view.selection.kind === 'city' ? view.selection.ibge : undefined}
+      />
       {!wide && (
         <div className={styles.mobileTabs}>
           <RoundTabs round={round} onChange={changeRound} />

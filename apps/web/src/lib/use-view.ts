@@ -1,12 +1,12 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { parseHash, toHash, type View } from './view';
 
-function subscribe(onChange: () => void) {
+export function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);
   return () => window.removeEventListener('hashchange', onChange);
 }
 
-const getHash = () => window.location.hash;
+export const getHash = () => window.location.hash;
 
 /** Current view (round + scope), kept in the URL hash so links and the back button work. */
 export function useView(): [View, (next: View) => void] {
