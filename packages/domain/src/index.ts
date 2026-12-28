@@ -1,5 +1,6 @@
 export * from './aggregate';
 export * from './countries';
+export * from './elections';
 export * from './history';
 export * from './municipalities';
 export * from './outlook';
