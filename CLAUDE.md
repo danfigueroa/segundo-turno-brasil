@@ -223,7 +223,7 @@ Pendente:
 - Revisão das traduções por falantes nativos (em especial o japonês) e levar o seletor de idioma ao Claude Design.
 - `GET /api/og` (prévia de links com o placar atual), se valer a pena apesar do cache das redes (ADR 0018).
 - Pinch-zoom/pan do mapa no mobile.
-- Testes e2e (Playwright) em viewports de celular e auditoria Lighthouse.
+- Testes e2e (Playwright) em viewports de celular; repetir o Lighthouse a cada mudança grande (28/12/2026, modo celular: 97 a 99 na página presidencial).
 - Primeiro deploy de Preview: conferir `x-vercel-cache` e compressão (checklist em `docs/architecture.md`).
 
 ## Regras de trabalho (OBRIGATÓRIAS)
