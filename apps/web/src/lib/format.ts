@@ -1,7 +1,7 @@
 const LOWERCASE_WORDS = new Set(['da', 'das', 'de', 'do', 'dos', 'e']);
 
-/** Ballot names the TSE publishes without their accents. */
-const ACCENTED: Readonly<Record<string, string>> = { flavio: 'flávio' };
+/** Ballot names the TSE publishes without their accents, and initials. */
+const ACCENTED: Readonly<Record<string, string>> = { flavio: 'flávio', acm: 'ACM' };
 
 /** TSE names come in uppercase and unaccented: `"FLAVIO BOLSONARO"` → `"Flávio Bolsonaro"`. */
 export function formatName(name: string): string {

@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { formatName, initialsOf } from './format';
 
 describe('format', () => {
+  it('keeps initials in capitals', () => {
+    expect(formatName('ACM NETO')).toBe('ACM Neto');
+  });
+
   it('title-cases TSE uppercase names', () => {
     expect(formatName('RUI COSTA DA SILVA')).toBe('Rui Costa da Silva');
   });
