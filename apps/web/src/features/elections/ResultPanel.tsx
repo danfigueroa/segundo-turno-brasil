@@ -66,7 +66,7 @@ function Parties({ race }: { readonly race: Race }) {
   const most = Math.max(...race.parties.map((p) => (anySeat ? p.seats : p.votes)), 1);
   return (
     <>
-      <h3 className={styles.heading}>{anySeat ? m.elections.byParty : m.elections.votesByParty}</h3>
+      <h2 className={styles.heading}>{anySeat ? m.elections.byParty : m.elections.votesByParty}</h2>
       <ul className={styles.list}>
         {shown.map((p) => (
           <li key={p.party} className={styles.entry}>
@@ -97,9 +97,9 @@ function Candidates({ office, race }: { readonly office: Office; readonly race: 
   const allElected = list.every((c) => c.status === 'elected');
   return (
     <>
-      <h3 className={styles.heading}>
+      <h2 className={styles.heading}>
         {proportional && allElected ? m.elections.whoWon : m.elections.result}
-      </h3>
+      </h2>
       <ul className={styles.list}>
         {shown.map((c) => {
           const tag = candidateTag(c, proportional, m);
