@@ -18,6 +18,7 @@ import {
   type RaceCandidate,
   type Round,
 } from '@stb/domain';
+import type { Messages } from '../../i18n/messages/pt-BR';
 import { formatName } from '../../lib/format';
 
 /** A state on the country's page, or a city on a state's page. */
@@ -82,6 +83,28 @@ export function cityPlaces(file: ElectionStateFile): Place[] {
 /** The race of a round, or the one that settled the office. */
 export function raceOf(races: readonly Race[], round?: Round): Race | undefined {
   return races.find((race) => race.round === round) ?? decidingRace(races);
+}
+
+/**
+ * Candidates as listed: the elected first where the office was decided, by votes in a city
+ * of a state race.
+ */
+export function rankedCandidates(race: Race): readonly RaceCandidate[] {
+  if (race.seats === 0) return race.candidates;
+  const elected = (c: RaceCandidate) => Number(c.status === 'elected');
+  return race.candidates.toSorted((a, b) => elected(b) - elected(a) || b.votes - a.votes);
+}
+
+/** What happened to a candidate; a list of elected deputies does not repeat it on each. */
+export function candidateTag(
+  c: RaceCandidate,
+  proportional: boolean,
+  { elections, result }: Messages,
+): string | undefined {
+  if (c.annulled) return elections.annulled;
+  if (c.status === 'elected') return proportional ? undefined : result.won;
+  if (c.status === 'runoff') return elections.runoff;
+  return c.status === 'alternate' ? elections.alternate : undefined;
 }
 
 /** Whoever won, or got the most votes where the office is not decided. Annulled votes never lead. */

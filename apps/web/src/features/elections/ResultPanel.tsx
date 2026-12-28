@@ -5,12 +5,11 @@ import {
   type Office,
   type PartyResult,
   type Race,
-  type RaceCandidate,
 } from '@stb/domain';
 import { useState } from 'react';
 import { useI18n } from '../../i18n/i18n-context';
 import { formatName } from '../../lib/format';
-import { hemicycle, isProportional } from './model';
+import { candidateTag, hemicycle, isProportional, rankedCandidates } from './model';
 import { partyColor } from './parties';
 import styles from './ElectionsPage.module.css';
 
@@ -93,24 +92,8 @@ function Parties({ race }: { readonly race: Race }) {
 function Candidates({ office, race }: { readonly office: Office; readonly race: Race }) {
   const { m, f } = useI18n();
   const proportional = isProportional(office);
-  const ranked = race.candidates.toSorted(
-    (a, b) => Number(b.status === 'elected') - Number(a.status === 'elected') || b.votes - a.votes,
-  );
-  // In a city of a state race, the order is the city's own.
-  const list = race.seats > 0 ? ranked : race.candidates;
+  const list = rankedCandidates(race);
   const [shown, toggle] = useCollapsed(list);
-  const tagOf = (c: RaceCandidate) =>
-    c.annulled
-      ? m.elections.annulled
-      : c.status === 'elected'
-        ? proportional
-          ? undefined
-          : m.result.won
-        : c.status === 'runoff'
-          ? m.elections.runoff
-          : c.status === 'alternate'
-            ? m.elections.alternate
-            : undefined;
   const allElected = list.every((c) => c.status === 'elected');
   return (
     <>
@@ -119,7 +102,7 @@ function Candidates({ office, race }: { readonly office: Office; readonly race: 
       </h3>
       <ul className={styles.list}>
         {shown.map((c) => {
-          const tag = tagOf(c);
+          const tag = candidateTag(c, proportional, m);
           const share = shareOf(c.votes, race);
           return (
             <li
