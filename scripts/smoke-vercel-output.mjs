@@ -13,6 +13,7 @@ const fixtures = {
   DATA_SOURCE: 'fixture',
   FIXTURES_DIR: resolve('apps/api/test/fixtures/ele2026-6257'),
 };
+const archive = { DATA_SOURCE: 'tse', TSE_BASE_URL: 'http://localhost:9' };
 // Exercises the Blob SDK: fake credentials, so a handled 503 is fine, a crash is not.
 const blob = { DATA_SOURCE: 'tse', BLOB_STORE_ID: 'store_smoke' };
 
@@ -21,6 +22,10 @@ const CASES = [
   { fn: 'results', path: '/api/results', env: fixtures, expect: [200] },
   { fn: 'abroad', path: '/api/abroad?round=1', env: fixtures, expect: [200] },
   { fn: 'cities', path: '/api/cities?uf=ac&round=1', env: fixtures, expect: [200] },
+  // Closed elections come from the bundled archive: no TSE involved.
+  { fn: 'results', path: '/api/results', env: archive, expect: [200] },
+  { fn: 'abroad', path: '/api/abroad', env: archive, expect: [200] },
+  { fn: 'cities', path: '/api/cities?uf=mg', env: archive, expect: [200] },
   { fn: 'history', path: '/api/history', env: fixtures, expect: [200] },
   { fn: 'history', path: '/api/history', env: blob, expect: [200, 503] },
 ];
