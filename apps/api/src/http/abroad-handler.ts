@@ -3,7 +3,7 @@ import type { Round } from '@stb/domain';
 import type { AbroadSnapshot } from '../use-cases/get-abroad';
 import { FINAL_CACHE, STALE_CACHE } from './results-handler';
 import { jsonResponse } from './json-response';
-import { FINAL_ROUNDS, noStore, parseRound, unexpectedParam, type Handler } from './round';
+import { FIRST_ROUND_ONLY, noStore, parseRound, unexpectedParam, type Handler } from './round';
 
 /**
  * Live breakdown by country and city: each refresh reads 186 TSE files, so the CDN keeps it for a
@@ -17,7 +17,10 @@ interface RoundAbroad {
 }
 
 /** `GET /api/abroad?round=1|2` (default 2): votes abroad by country and city. */
-export function createAbroadHandler(rounds: Readonly<Record<Round, RoundAbroad>>): Handler {
+export function createAbroadHandler(
+  rounds: Readonly<Record<Round, RoundAbroad>>,
+  finalRounds: ReadonlySet<Round> = FIRST_ROUND_ONLY,
+): Handler {
   return async (request) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return noStore(405, 'Method not allowed', { allow: 'GET, HEAD' });
@@ -33,7 +36,7 @@ export function createAbroadHandler(rounds: Readonly<Record<Round, RoundAbroad>>
       const body: AbroadResponse = { round, ...snapshot };
       const cache = snapshot.stale
         ? STALE_CACHE
-        : FINAL_ROUNDS.has(round)
+        : finalRounds.has(round)
           ? FINAL_CACHE
           : ABROAD_LIVE_CACHE;
       return jsonResponse(request, body, { 'cache-control': cache });

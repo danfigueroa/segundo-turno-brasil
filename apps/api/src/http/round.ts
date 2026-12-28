@@ -2,8 +2,8 @@ import type { Round } from '@stb/domain';
 
 export type Handler = (request: Request) => Promise<Response>;
 
-/** Rounds whose results are final and no longer change. */
-export const FINAL_ROUNDS: ReadonlySet<Round> = new Set([1]);
+/** Rounds that no longer change while the runoff is being counted. */
+export const FIRST_ROUND_ONLY: ReadonlySet<Round> = new Set([1]);
 
 /** `?round=1|2`, defaulting to the runoff; `undefined` for anything else. */
 export function parseRound(request: Request): Round | undefined {

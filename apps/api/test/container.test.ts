@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { citiesResponseSchema, historyResponseSchema } from '@stb/contracts';
+import {
+  ArchiveAbroadSource,
+  ArchiveCitiesSource,
+  ArchiveResultsSource,
+} from '../src/adapters/archive/archive-sources';
 import { BlobHistoryStore } from '../src/adapters/history/blob-history-store';
 import { MemoryHistoryStore } from '../src/adapters/history/memory-history-store';
 import { SimulatedAbroadSource } from '../src/adapters/simulation/simulated-abroad-source';
@@ -15,14 +20,24 @@ import {
   createHistoryStore,
   createRoutes,
   createSources,
+  finalRoundsOf,
 } from '../src/container';
 import { FIRST_ROUND_2026 } from './helpers';
 
+/** An election still to be counted: read from the TSE. */
+const UPCOMING = { TSE_ELECTION_CODE: '7002', TSE_FIRST_ROUND_ELECTION_CODE: '7001' };
+
 describe('createSources', () => {
   it('reads both rounds from the TSE in production', () => {
-    const sources = createSources(loadConfig({}));
+    const sources = createSources(loadConfig(UPCOMING));
     expect(sources[1]).toBeInstanceOf(TseResultsSource);
     expect(sources[2]).toBeInstanceOf(TseResultsSource);
+  });
+
+  it('reads a closed election from the archive', () => {
+    const sources = createSources(loadConfig({}));
+    expect(sources[1]).toBeInstanceOf(ArchiveResultsSource);
+    expect(sources[2]).toBeInstanceOf(ArchiveResultsSource);
   });
 
   it('replays the runoff but keeps the first round final in simulation', async () => {
@@ -38,9 +53,15 @@ describe('createSources', () => {
 
 describe('createAbroadSources', () => {
   it('reads the cities from the TSE in production', () => {
-    const sources = createAbroadSources(loadConfig({}));
+    const sources = createAbroadSources(loadConfig(UPCOMING));
     expect(sources[1]).toBeInstanceOf(TseAbroadSource);
     expect(sources[2]).toBeInstanceOf(TseAbroadSource);
+  });
+
+  it('reads a closed election from the archive', () => {
+    const sources = createAbroadSources(loadConfig({}));
+    expect(sources[1]).toBeInstanceOf(ArchiveAbroadSource);
+    expect(sources[2]).toBeInstanceOf(ArchiveAbroadSource);
   });
 
   it('replays the runoff abroad in simulation', async () => {
@@ -55,9 +76,15 @@ describe('createAbroadSources', () => {
 
 describe('createCitiesSources', () => {
   it('reads the municipalities from the TSE in production', () => {
-    const sources = createCitiesSources(loadConfig({}));
+    const sources = createCitiesSources(loadConfig(UPCOMING));
     expect(sources[1]).toBeInstanceOf(TseCitiesSource);
     expect(sources[2]).toBeInstanceOf(TseCitiesSource);
+  });
+
+  it('reads a closed election from the archive', () => {
+    const sources = createCitiesSources(loadConfig({}));
+    expect(sources[1]).toBeInstanceOf(ArchiveCitiesSource);
+    expect(sources[2]).toBeInstanceOf(ArchiveCitiesSource);
   });
 
   it('replays the runoff by municipality in simulation', async () => {
@@ -88,7 +115,26 @@ describe('createHistoryStore', () => {
   });
 });
 
+describe('finalRoundsOf', () => {
+  it('closes the runoff only when it is archived and not being replayed', () => {
+    expect([...finalRoundsOf(loadConfig({}))]).toEqual([1, 2]);
+    expect([...finalRoundsOf(loadConfig(UPCOMING))]).toEqual([1]);
+    expect([...finalRoundsOf(loadConfig({ DATA_SOURCE: 'simulation' }))]).toEqual([1]);
+  });
+});
+
 describe('createRoutes', () => {
+  it('serves the closed runoff for an hour, without the TSE', async () => {
+    const routes = createRoutes(loadConfig({ TSE_BASE_URL: 'http://localhost:9' }));
+    const paths = ['/api/results', '/api/abroad', '/api/cities?uf=mg', '/api/cities?uf=sp'];
+    for (const path of paths) {
+      const url = new URL(path, 'http://localhost');
+      const response = await routes[url.pathname as '/api/results'](new Request(url));
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get('cache-control')).toContain('s-maxage=3600');
+    }
+  });
+
   it('records the runoff results it serves in the history', async () => {
     const routes = createRoutes(
       loadConfig({ DATA_SOURCE: 'fixture', FIXTURES_DIR: FIRST_ROUND_2026 }),

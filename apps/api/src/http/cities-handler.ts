@@ -3,7 +3,7 @@ import { isStateCode, type Round, type StateCode } from '@stb/domain';
 import type { CitiesSnapshot } from '../use-cases/get-cities';
 import { FINAL_CACHE, STALE_CACHE } from './results-handler';
 import { jsonResponse } from './json-response';
-import { FINAL_ROUNDS, noStore, parseRound, unexpectedParam, type Handler } from './round';
+import { FIRST_ROUND_ONLY, noStore, parseRound, unexpectedParam, type Handler } from './round';
 
 /** Live breakdown by municipality: refreshed at most once a minute, like the TSE itself. */
 export const CITIES_LIVE_CACHE =
@@ -26,7 +26,10 @@ function parseState(request: Request): StateCode | undefined {
  * Like the breakdown abroad, a refresh reads hundreds of TSE files, so the CDN keeps the
  * live count for a minute.
  */
-export function createCitiesHandler(rounds: Readonly<Record<Round, RoundCities>>): Handler {
+export function createCitiesHandler(
+  rounds: Readonly<Record<Round, RoundCities>>,
+  finalRounds: ReadonlySet<Round> = FIRST_ROUND_ONLY,
+): Handler {
   return async (request) => {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return noStore(405, 'Method not allowed', { allow: 'GET, HEAD' });
@@ -44,7 +47,7 @@ export function createCitiesHandler(rounds: Readonly<Record<Round, RoundCities>>
       const body: CitiesResponse = { round, uf, ...snapshot };
       const cache = snapshot.stale
         ? STALE_CACHE
-        : FINAL_ROUNDS.has(round)
+        : finalRounds.has(round)
           ? FINAL_CACHE
           : CITIES_LIVE_CACHE;
       return jsonResponse(request, body, { 'cache-control': cache });
