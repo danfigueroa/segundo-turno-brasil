@@ -22,7 +22,7 @@ Desenho de referência no Claude Design (ADR 0007). Tokens em `styles/tokens.css
 
 - Verde `#00843D` e amarelo `#FFD60A` da bandeira (faixa no topo e no rodapé, marca), fundo `#F5F6F1`, texto `#0F1A14`.
 - Fonte Schibsted Grotesk auto-hospedada (`@fontsource-variable/schibsted-grotesk`).
-- O desenho é a fonte da verdade: cores, tipografia , layout e textos iguais ao design. As mudanças da ADR 0035 ainda precisam ser levadas a ele.
+- O desenho é a fonte da verdade: cores, tipografia, layout e textos iguais ao design. As mudanças da ADR 0035 ainda precisam ser levadas a ele.
 - Só tema claro, com as cores exatas do desenho (o tema escuro do sistema é ignorado).
 - Textos e casas decimais seguem o desenho em cada tamanho de tela: "Toque…" no celular, "Clique…" no desktop; vantagem com 1 casa no celular e 2 na tabela do desktop.
 
