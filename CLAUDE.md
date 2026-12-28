@@ -56,6 +56,7 @@ resultados.tse.jus.br (JSON público do TSE)
 - **Falha do TSE:** a função serve o último snapshot bom com `stale: true` (cache de 5s, revalidado em segundo plano) e `stale-if-error` cobre falhas da função; a UI exibe o horário dos dados. Cada arquivo do TSE tem uma nova tentativa, até 64 requisições simultâneas por instância (ADR 0031).
 - **Cota do CDN (ADR 0031):** os parâmetros da API são estritos (`400` para desconhecidos, `uf`/`scope` em minúsculas); cada instância reaproveita o que buscou por 10–30s (`reuseForMs`); o histórico é gravado depois da resposta (`waitUntil`).
 - **Deploy:** `pnpm build` gera `.vercel/output` (Build Output API v3) via `scripts/build-vercel-output.mjs`. Nova função = registrar em `FUNCTIONS` nesse script (ADR 0003). As funções rodam em `gru1` (São Paulo), perto do TSE (ADR 0015).
+- **Eleições encerradas (ADR 0032):** com `DATA_SOURCE=tse`, os códigos arquivados (6257 e 6258) saem de `apps/api/src/adapters/archive`, sem consultar o TSE, com cache de 1h e sem gravar histórico. Os outros cargos são JSON estático em `apps/web/public/data/<ano>/<cargo>/`. Ambos gerados por `archive:build`, que falha se os votos não somarem.
 - **Domínio (ADR 0027):** produção em `eleicao.danielfigueroa.dev`, um subdomínio apontado para a Vercel; `segundo-turno-brasil.vercel.app` continua respondendo. Não documentar detalhes de DNS, provedores nem credenciais: o repositório é público.
 
 ### Arquitetura limpa (ports & adapters)
@@ -69,7 +70,7 @@ apps/
       i18n/               # idiomas: mensagens tipadas (pt-BR é a fonte), formatos, contexto, escolha do idioma
       lib/                # nomes de urna, seleção (hash da URL), finalistas e faixas de margem
       components/         # peças genéricas (AnimatedNumber, ProgressBar)
-      features/           # result-card, map, state-map, world-map, cities, scope-chips, states-list, countries, countdown, status, share, language, recommended
+      features/           # elections, result-card, map, state-map, world-map, cities, scope-chips, states-list, countries, countdown, status, share, language, recommended
       layout/
   api/
     src/
@@ -77,6 +78,7 @@ apps/
       adapters/
         tse/              # schema zod do arquivo do TSE, mapper, TseResultsSource, loaders HTTP/fixture
         simulation/       # SimulatedResultsSource: replay "ao vivo" para desenvolvimento
+        archive/          # eleições encerradas, geradas por scripts/archive
         history/          # BlobHistoryStore (Vercel Blob) e MemoryHistoryStore
       use-cases/          # GetResults/GetAbroad/GetCities/GetHistory (deduplicação + fallback stale), RecordHistory
       http/               # handler Fetch API + adaptador Node
@@ -123,6 +125,7 @@ Regras:
 - **Abas de turno:** 2º turno (ao vivo) e 1º turno (final). Sem turno na URL, o site mostra o 1º turno até a apuração do 2º começar (`resolveRound`, ADR 0006).
 - Navegação: **Brasil / Região / Estado / Cidade / Exterior / País**, persistida no hash da URL junto com o turno (`#/sp`, `#/1turno/regiao/ne`, `#/2turno/exterior`, `#/sp/3550308` com o código do IBGE, `#/exterior/portugal` com o nome sem acentos). Os votos no exterior já estão somados no total do Brasil e também aparecem separados (botão no mapa, chip, seletor, compartilhamento). Na tela, o Exterior se chama **"Outros países"** (`ABROAD_LABEL` em `lib/selection.ts`; pedido para deixar claro do que se trata, falta levar ao Claude Design); a URL continua `#/exterior`.
 - **Idiomas (ADR 0030):** português (padrão), inglês, espanhol, francês, italiano, alemão e japonês, escolhidos pela bandeira no cabeçalho (`features/language`, exceção pedida ao design; falta levar ao Claude Design). Escolha: `?lang=xx` > `localStorage` (`stb:locale`) > navegador > pt-BR. Componentes usam `useI18n()` (`m` textos, `f` formatos); funções puras recebem o `I18n`. Imagem, vídeo, texto, título da aba e embed saem no idioma da tela, e os links compartilhados levam `?lang`; prévia de links e tela pré-renderizada ficam em pt-BR. Estados, cidades, candidatos, partidos e slugs da URL não se traduzem; países do exterior via `Intl.DisplayNames`. `%` colado ao número em todos os idiomas; horário sempre de Brasília.
+- **Outros cargos (ADR 0034):** governadores, senadores e deputados de 2026, prefeitos e vereadores de 2024 em `#/<ano>/<cargo>[/<uf>[/<ibge>]]` (`features/elections`, chunk sob demanda; `Site.tsx` escolhe a página e `layout/ElectionNav.tsx` troca de cargo). Mapa por partido, com sigla e legenda que destaca um partido; nunca dar como eleito quem o TSE não deu. Piloto do novo visual, falta levar ao Claude Design.
 - **Identidade (ADR 0007):** verde `#00843D` e amarelo `#FFD60A`, fundo `#F5F6F1`, fonte Schibsted Grotesk auto-hospedada; desenho de referência no Claude Design.
 - Página: cabeçalho com selo de status → abas de turno → barra de abrangência fixa → card de resultado (migalhas, placar, números-chave, compartilhar) → mapa → análise da apuração → lista de estados → app recomendado. Antes da apuração do 2º turno: contagem regressiva.
 - **Percentual e total de votos SEMPRE visíveis** — informação mais relevante do site, em qualquer abrangência (Brasil, região, estado, exterior, país). Nenhuma tela pode substituí-los por outra métrica; contagens extras (estados vencidos numa região, países no exterior) vêm **junto**, nunca no lugar.
@@ -147,7 +150,7 @@ Regras:
 A maior parte do público acessa pelo **celular** — a experiência mobile **não pode** ser inferior à desktop.
 
 - Projetar e implementar **primeiro para 360px** de largura e só depois expandir para tablet/desktop.
-- Interações por **toque**: nada depende de hover (o design não tem tooltip nem efeito de hover). Tocar numa UF seleciona e rola até o card de resultado dela. (Pendente: pinch-zoom/pan no mapa sem quebrar a rolagem da página.)
+- Interações por **toque**: nada depende de hover. Com mouse, os mapas mostram o resultado do lugar sob o ponteiro (`components/MapHover.tsx`, ADR 0033). Tocar numa UF seleciona e rola até o card de resultado dela. (Pendente: pinch-zoom/pan no mapa sem quebrar a rolagem da página.)
 - Alvos de toque com no mínimo **44×44px**; textos legíveis sem zoom (≥ 16px no corpo).
 - Respeitar `safe-area-inset-*` (notch / barra de gestos) e funcionar em retrato e paisagem.
 - Desempenho em rede móvel: meta **Lighthouse mobile ≥ 90**, LCP < 2,5s em 4G, JS inicial enxuto, código não essencial carregado sob demanda.
@@ -200,6 +203,7 @@ pnpm --filter @stb/api geocode:abroad  # coordenadas das cidades do exterior (Op
 pnpm --filter @stb/web photos:fetch  # baixa as fotos oficiais dos candidatos do 2º turno
 pnpm --filter @stb/web og:build      # regera a imagem de prévia de links (public/og.png; precisa de Chromium)
 pnpm --filter @stb/web data:2022     # regera o 2º turno de 2022 da comparação (dados abertos do TSE, ~3 MB baixados)
+pnpm --filter @stb/api archive:build <pasta>  # regera as eleições encerradas (dados abertos do TSE, baixados na pasta)
 pnpm --filter @stb/api fixtures:abroad 6257 test/fixtures/ele2026-6257  # baixa as cidades do exterior
 pnpm --filter @stb/api fixtures:cities 6257 test/fixtures/ele2026-6257 ac ap rr  # baixa os municípios dessas UFs
 ```
@@ -210,6 +214,7 @@ Implementado: domínio, contrato, API (TSE ao vivo, fixtures, simulação, fallb
 
 Pendente:
 
+- Outros cargos: aprovar o piloto, levar ao Claude Design e aplicar o visual à página presidencial; compartilhamento por cargo; novo nome para o site; coleta ao vivo para 2028.
 - Blob store conectado por OIDC (10/10): conferir em produção que `/api/history` ganha pontos quando a apuração do 2º turno começar (ADR 0011).
 - Levar a seção de análise da apuração, a segunda linha de números-chave, o mapa do exterior por país, a votação por cidade e os recursos de acompanhamento e compartilhamento (título da aba, fixar lugar, mapa de abstenção, ordenação por cidade, comparação com 2022, vídeo, texto, embed, vitória), o card de app recomendado e o nome "Outros países" no lugar de "Exterior" para o Claude Design.
 - Conferir no Preview: `304` com `If-None-Match`, `x-vercel-cache` e compressão (checklist em `docs/architecture.md`); vídeo MP4 dos Stories no iPhone e no Android.

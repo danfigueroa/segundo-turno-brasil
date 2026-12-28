@@ -76,6 +76,16 @@ O **título da aba** traz o placar da abrangência na tela ("Bahia: Lula 70,00% 
 - **Votos no exterior** (escopo `zz` do TSE, já somados ao total do Brasil) aparecem como um botão "Outros países" sobre o Atlântico, na mesma escala de cores e com ≥ 44px. Também há chip na barra de abrangência e opção no seletor.
 - Siglas dos estados só no desktop.
 
+### Hover (ADR 0033)
+
+`components/MapHover.tsx` mostra o resultado do lugar sob o mouse, ou com foco do teclado, em todos os mapas. Para usar num mapa novo: formas com `data-place` e `HoverOutline` por último no SVG. No toque nada muda.
+
+## Outros cargos (ADR 0034)
+
+`Site.tsx` lê o hash: `#/2026/governador/sp` abre `features/elections`, e os demais endereços abrem a página presidencial. `model.ts` tem as regras puras (quem lidera, soma do país, semicírculo de cadeiras), `parties.ts` as cores e siglas, e `api/elections.ts` lê os JSON estáticos de `/data`.
+
+A curva da apuração não aparece numa apuração encerrada com menos de 5 pontos gravados.
+
 ## Mobile
 
 - Layout de uma coluna até 960px; acima disso, card de resultado e mapa lado a lado e a lista de estados embaixo.

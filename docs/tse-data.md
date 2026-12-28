@@ -64,6 +64,12 @@ ex.: /oficial/ele2026/6257/dados/ac/ac01392-c0001-e006257-u.json   (Rio Branco)
 - `dados/{uf}/{uf}-e{eleição}-ab.json`: andamento de cada município da UF (`cdabr`, `dt`/`ht`, `s.st`, eleitorado e comparecimento), **sem votos por candidato**. Serve para saber quais municípios mudaram. Antes da apuração do 2º turno, o de RR ainda não existia (404). Sem ele, a API baixa todos os municípios.
 - O `dt`/`ht` do arquivo de resultado é o de geração e não bate com o do andamento. Por isso, a versão de cada município é a do arquivo de andamento.
 
+## Eleições encerradas (dados abertos)
+
+`archive:build` lê os zips de `cdn.tse.jus.br/estatistica/sead/odsele` (CSV em Latin-1, separado por `;`, um por UF) e grava o arquivo das eleições encerradas (ADR 0032). Cargos: 1 presidente, 3 governador, 5 senador, 6 deputado federal, 7 estadual, 8 distrital, 11 prefeito, 13 vereador. Eleições: 6259/6260 (estaduais de 2026) e 619/620 (municipais de 2024).
+
+Cuidados: votos anulados ficam fora dos válidos; alguns municípios de GO, MA, PA, PI e SE vêm sem candidatos e são completados pelo arquivo de resultado; o TSE responde 429 a muitas requisições.
+
 ## Fixtures
 
 | Pasta                                     | Conteúdo                                                 |

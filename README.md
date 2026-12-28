@@ -42,6 +42,12 @@ Na noite do 2º turno, a seção de análise responde às perguntas mais comuns:
 
 ![Análise da apuração: chance de virada, curva da apuração com ritmo e previsão, saldo por estado e comparação com o 1º turno](docs/images/analise-apuracao.png)
 
+### Ver os outros cargos
+
+- Governadores, senadores, deputados federais e estaduais de 2026, prefeitos e vereadores de 2024.
+- Quem foi eleito, cadeiras por partido e votação em cada estado e cidade.
+- No computador, passe o mouse em qualquer mapa para ver o resultado do lugar.
+
 ### Usar no celular e compartilhar
 
 O site foi feito primeiro para o celular: barra de abrangência fixa, alvos de toque de pelo menos 44px, e tocar num estado ou numa cidade leva direto ao resultado. O botão **Compartilhar** gera tudo no próprio aparelho, com o placar do momento:

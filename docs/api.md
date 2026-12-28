@@ -4,6 +4,8 @@ Toda resposta 200 traz um `etag` fraco (hash dos dados, sem `fetchedAt`). Com `I
 
 Os parâmetros são estritos (ADR 0031): parâmetro desconhecido ou repetido responde `400` com `no-store` (exceto os `x-vercel-*` da própria Vercel), e `uf`/`scope` vão em minúsculas. Assim cada abrangência tem uma única chave no cache do CDN, e ninguém fura o cache com `?x=123`. Um caminho `/api/*` desconhecido responde `404` em JSON.
 
+> Eleições encerradas (os dois turnos de 2026) saem do arquivo empacotado, sem consultar o TSE, e ficam 1h em cache (ADR 0032).
+
 ## `GET /api/results?round=1|2`
 
 Snapshot consistente de todas as abrangências de um turno. `round` é opcional (padrão `2`, o 2º turno ao vivo); `round=1` traz o resultado final do 1º turno (eleição 6257). Schema: [`packages/contracts/src/results.ts`](../packages/contracts/src/results.ts).
