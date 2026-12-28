@@ -1,6 +1,6 @@
 # 0034 — Páginas para os outros cargos
 
-- Status: aceita (piloto do novo visual)
+- Status: aceita (visual aprovado e levado à página presidencial na ADR 0035)
 - Data: 2026-12-28
 - Depende de: ADR 0032 e 0033
 
