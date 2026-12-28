@@ -16,6 +16,9 @@ interface Props {
   readonly finalists: readonly Finalist[];
 }
 
+/** Fewest points that say how a finished count went. */
+const MIN_POINTS = 5;
+
 /** Whole percentages for the axes: `"80%"`. */
 const axisFormat = (locale: string) => {
   const format = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
@@ -44,6 +47,8 @@ export function CountCurve({ runoff, selection, finalists }: Props) {
   const curve = curveOf(points, finalists);
   const last = points.at(-1);
   if (!curve || !last) return null;
+  // A finished count that was hardly recorded would be a straight line, not a history.
+  if (last.counted >= last.total && points.length < MIN_POINTS) return null;
 
   const counted = last.total === 0 ? 0 : (last.counted / last.total) * 100;
   const pace = paceOf(points);
