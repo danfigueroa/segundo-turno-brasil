@@ -30,7 +30,7 @@ describe('shareTextOf', () => {
   it('writes in the language on screen', async () => {
     const en = await loadI18n('en');
     const content = shareContentFrom(data, { kind: 'abroad' }, finalists, en, 'x');
-    expect(content.kicker).toBe('RUNOFF 2026 · LIVE COUNT');
+    expect(content.subtitle).toBe('President 2026 · Runoff · Live count');
     expect(shareTextOf(content, 'https://example.com/?lang=en#/exterior').split('\n')).toEqual([
       '🗳️ Runoff count · Other countries',
       '',
@@ -56,6 +56,21 @@ describe('shareTextOf', () => {
     const text = shareTextOf(content, 'https://example.com/#/1turno');
     expect(text.startsWith('🗳️ Resultado do 1º turno · Brasil')).toBe(true);
     expect(text.endsWith('Veja: https://example.com/#/1turno')).toBe(true);
+  });
+
+  it('stops inviting people to follow a count that is over', () => {
+    const final = resultsResponse({ country: tally({ kind: 'country' }, 550, 250, 100) });
+    const abroad = { ...final, abroad: final.country };
+    const content = shareContentFrom(
+      abroad,
+      { kind: 'abroad' },
+      finalistsOf(final.country),
+      pt,
+      'x',
+    );
+    const text = shareTextOf(content, 'https://example.com/#/exterior');
+    expect(text.startsWith('🗳️ Resultado do 2º turno · Outros países')).toBe(true);
+    expect(text).toContain('Veja: https://example.com/#/exterior');
   });
 
   it('leads with the winner once the race is decided', () => {

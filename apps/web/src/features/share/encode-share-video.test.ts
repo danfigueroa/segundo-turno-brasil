@@ -1,16 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_I18N as pt } from '../../i18n/i18n';
-import { resultsResponse } from '../../../test/fixtures';
-import { finalistsOf } from '../../lib/finalists';
 import {
   canMakeVideo,
   encodeShareVideo,
   makeShareVideo,
   VideoUnsupportedError,
 } from './encode-share-video';
-import { drawShareImage } from './render-share-image';
-import type * as RenderShareImage from './render-share-image';
-import { shareContentFrom } from './share-content';
+import { testPicture } from './test-picture';
 import { recordShareVideo, videoMimeType } from './share-video';
 import type * as ShareVideo from './share-video';
 
@@ -48,25 +43,13 @@ vi.mock('mediabunny', () => ({
   },
 }));
 
-vi.mock('./render-share-image', async (importOriginal) => ({
-  ...(await importOriginal<typeof RenderShareImage>()),
-  drawShareImage: vi.fn(),
-}));
-
 vi.mock('./share-video', async (importOriginal) => ({
   ...(await importOriginal<typeof ShareVideo>()),
   videoMimeType: vi.fn(() => undefined),
   recordShareVideo: vi.fn(async () => new File(['webm'], 'x.webm', { type: 'video/webm' })),
 }));
 
-const data = resultsResponse();
-const content = shareContentFrom(
-  data,
-  { kind: 'state', code: 'BA' },
-  finalistsOf(data.country),
-  pt,
-  'x',
-);
+const picture = testPicture();
 
 beforeEach(() => {
   mocks.encodable = true;
@@ -81,7 +64,7 @@ afterEach(() => {
 
 describe('encodeShareVideo', () => {
   it('encodes six seconds at 30 fps into an MP4', async () => {
-    const file = await encodeShareVideo(content, 'story');
+    const file = await encodeShareVideo(picture, 'story');
     expect(mocks.timestamps).toHaveLength(180);
     expect(mocks.timestamps[0]).toBe(0);
     expect(mocks.timestamps[179]).toBeCloseTo(179 / 30);
@@ -91,30 +74,30 @@ describe('encodeShareVideo', () => {
   });
 
   it('draws the intro frame by frame and the held result once', async () => {
-    await encodeShareVideo(content, 'feed');
-    const draw = vi.mocked(drawShareImage);
+    await encodeShareVideo(picture, 'feed');
+    const draw = vi.mocked(picture.draw);
     // 2.5 s of intro at 30 fps: frames 0 to 75, the last one at progress 1.
     expect(draw).toHaveBeenCalledTimes(76);
-    expect(draw.mock.calls[0]?.[3]).toBe(0);
-    expect(draw.mock.calls[75]?.[3]).toBe(1);
+    expect(draw.mock.calls[0]?.[2]).toBe(0);
+    expect(draw.mock.calls[75]?.[2]).toBe(1);
   });
 
   it('refuses when the browser cannot encode H.264 at that size', async () => {
     mocks.encodable = false;
-    await expect(encodeShareVideo(content, 'story')).rejects.toBeInstanceOf(VideoUnsupportedError);
+    await expect(encodeShareVideo(picture, 'story')).rejects.toBeInstanceOf(VideoUnsupportedError);
     expect(mocks.timestamps).toHaveLength(0);
   });
 
   it('cancels the output when encoding fails', async () => {
     mocks.finalizeError = new Error('encoder crashed');
-    await expect(encodeShareVideo(content, 'story')).rejects.toThrow('encoder crashed');
+    await expect(encodeShareVideo(picture, 'story')).rejects.toThrow('encoder crashed');
     expect(mocks.cancel).toHaveBeenCalled();
   });
 });
 
 describe('makeShareVideo', () => {
   it('uses WebCodecs when it can', async () => {
-    const file = await makeShareVideo(content, 'story');
+    const file = await makeShareVideo(picture, 'story');
     expect(file.type).toBe('video/mp4');
     expect(recordShareVideo).not.toHaveBeenCalled();
   });
@@ -122,14 +105,14 @@ describe('makeShareVideo', () => {
   it('falls back to MediaRecorder', async () => {
     mocks.encodable = false;
     vi.mocked(videoMimeType).mockReturnValueOnce('video/webm');
-    const file = await makeShareVideo(content, 'story');
+    const file = await makeShareVideo(picture, 'story');
     expect(file.type).toBe('video/webm');
-    expect(recordShareVideo).toHaveBeenCalledWith(content, 'story', 'video/webm');
+    expect(recordShareVideo).toHaveBeenCalledWith(picture, 'story', 'video/webm');
   });
 
   it('fails when neither works', async () => {
     mocks.encodable = false;
-    await expect(makeShareVideo(content, 'story')).rejects.toBeInstanceOf(VideoUnsupportedError);
+    await expect(makeShareVideo(picture, 'story')).rejects.toBeInstanceOf(VideoUnsupportedError);
   });
 });
 

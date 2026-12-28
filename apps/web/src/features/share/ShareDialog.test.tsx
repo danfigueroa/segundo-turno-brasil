@@ -1,18 +1,14 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { DEFAULT_I18N as pt } from '../../i18n/i18n';
-import { resultsResponse } from '../../../test/fixtures';
-import { finalistsOf } from '../../lib/finalists';
-import type * as RenderShareImage from './render-share-image';
-import { shareContentFrom } from './share-content';
+import type * as Picture from './picture';
 import type * as ShareFile from './share-file';
 import ShareDialog from './ShareDialog';
+import { testPicture } from './test-picture';
 
-vi.mock('./render-share-image', async (importOriginal) => ({
-  ...(await importOriginal<typeof RenderShareImage>()),
-  loadShareFonts: async () => undefined,
-  renderShareImage: () => document.createElement('canvas'),
+vi.mock('./picture', async (importOriginal) => ({
+  ...(await importOriginal<typeof Picture>()),
+  renderPicture: () => document.createElement('canvas'),
 }));
 
 vi.mock('./share-file', async (importOriginal) => ({
@@ -29,9 +25,7 @@ vi.mock('./encode-share-video', () => ({
   makeShareVideo: vi.fn(),
 }));
 
-const data = resultsResponse();
-const selection = { kind: 'state', code: 'BA' } as const;
-const content = shareContentFrom(data, selection, finalistsOf(data.country), pt, 'x');
+const picture = testPicture();
 
 beforeAll(() => {
   URL.createObjectURL ??= () => 'blob:share';
@@ -43,7 +37,7 @@ beforeAll(() => {
 
 describe('ShareDialog', () => {
   it('points to the download when the share sheet fails', async () => {
-    render(<ShareDialog content={content} selection={selection} onClose={() => undefined} />);
+    render(<ShareDialog picture={picture} onClose={() => undefined} />);
     await userEvent.click(await screen.findByRole('button', { name: 'Compartilhar' }));
     expect(await screen.findByRole('status')).toHaveTextContent(
       'Não foi possível abrir o compartilhamento. Use Baixar.',

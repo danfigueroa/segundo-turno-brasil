@@ -1,13 +1,23 @@
+import { STATE_CODES, type StateCode } from '@stb/domain';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_I18N as pt } from '../../i18n/i18n';
 import { finalistsOf } from '../../lib/finalists';
 import { abroadCountry } from '../../lib/selection';
 import { abroadResponse, citiesResponse, resultsResponse, tally } from '../../../test/fixtures';
+import { BRAZIL_MAP } from '../map/brazil-map';
 import { SHARE_PALETTE } from './palette';
-import { shareContentFrom } from './share-content';
+import { shareContentFrom, type ShareContent } from './share-content';
 
 const data = resultsResponse();
 const finalists = finalistsOf(data.country);
+
+/** States of the map of Brazil that are not faded. */
+const focused = ({ map }: ShareContent) =>
+  STATE_CODES.filter((code) =>
+    map.areas.some((a) => a.alpha === 1 && a.d === BRAZIL_MAP.states[code].d),
+  );
+const fillOf = ({ map }: ShareContent, code: StateCode) =>
+  map.areas.find((a) => a.d === BRAZIL_MAP.states[code].d)?.fill;
 
 describe('shareContentFrom', () => {
   it('summarizes the national result', () => {
@@ -17,20 +27,21 @@ describe('shareContentFrom', () => {
     const content = shareContentFrom(open, { kind: 'country' }, finalists, pt, 'example.com');
     expect(content.winner).toBeUndefined();
     expect(content.title).toBe('Brasil');
-    expect(content.kicker).toBe('2º TURNO 2026 · APURAÇÃO AO VIVO');
+    expect(content.subtitle).toBe('Presidente 2026 · 2º turno · Apuração ao vivo');
+    expect(content.badge).toBe('Lidera');
     expect(content.leaderNumber).toBe('22');
     expect(content.counted).toBe(50);
-    expect(content.notes).toEqual(['Diferença: 1,64 p.p.', '']);
+    expect(content.notes).toEqual(['Diferença: 1,64 p.p.', 'Abstenção: 20,00%']);
     expect(content.source).toBe('Atualizado às 19:42 · Fonte: TSE');
-    expect(content.focus.size).toBe(27);
+    expect(focused(content)).toHaveLength(27);
     expect(content.siteUrl).toBe('example.com');
   });
 
   it('colors each state by leader and margin', () => {
     const content = shareContentFrom(data, { kind: 'country' }, finalists, pt, 'example.com');
     // Bahia: Lula 70% x 30% and São Paulo: Flávio 60% x 40% are both 20+ p.p. margins.
-    expect(content.mapFills.BA).toBe(SHARE_PALETTE.ramps.red[4]);
-    expect(content.mapFills.SP).toBe(SHARE_PALETTE.ramps.blue[4]);
+    expect(fillOf(content, 'BA')).toBe(SHARE_PALETTE.ramps.red[4]);
+    expect(fillOf(content, 'SP')).toBe(SHARE_PALETTE.ramps.blue[4]);
   });
 
   it('counts the states each finalist leads, naming the Federal District apart', () => {
@@ -43,12 +54,12 @@ describe('shareContentFrom', () => {
 
   it('focuses on the selected region or state', () => {
     const region = shareContentFrom(data, { kind: 'region', code: 'S' }, finalists, pt, 'x');
-    expect([...region.focus].sort()).toEqual(['PR', 'RS', 'SC']);
+    expect(focused(region).toSorted()).toEqual(['PR', 'RS', 'SC']);
     expect(region.leadCounts[1]?.value).toBe('3 estados');
     const state = shareContentFrom(data, { kind: 'state', code: 'BA' }, finalists, pt, 'x');
     expect(state.title).toBe('Bahia');
     expect(state.leaderNumber).toBe('13');
-    expect([...state.focus]).toEqual(['BA']);
+    expect(focused(state)).toEqual(['BA']);
   });
 
   it('reports the others and the final time in the first round', () => {
@@ -67,7 +78,7 @@ describe('shareContentFrom', () => {
       pt,
       'x',
     );
-    expect(content.kicker).toBe('1º TURNO 2026 · RESULTADO FINAL');
+    expect(content.subtitle).toBe('Presidente 2026 · 1º turno · Resultado final');
     expect(content.othersVotes).toBe(80);
     expect(content.notes[1]).toBe('Demais candidatos: 8,00%');
     expect(content.source).toBe('Fonte: TSE · 25/10, 19:42');
@@ -82,9 +93,9 @@ describe('shareContentFrom', () => {
     const { cities } = citiesResponse();
     const content = shareContentFrom(data, salvador, finalists, pt, 'x', { cities, map });
     expect(content.title).toBe('Salvador');
-    expect(content.detailMap?.selected).toBe('M0,0L1,1Z');
+    expect(content.map.selected).toBe('M0,0L1,1Z');
     // Numeric keys come in IBGE order: a municipality without results is drawn empty.
-    expect(content.detailMap?.shapes.map((s) => s.fill)).toEqual([
+    expect(content.map.areas.map((s) => s.fill)).toEqual([
       SHARE_PALETTE.mapEmpty,
       SHARE_PALETTE.ramps.blue[4],
       SHARE_PALETTE.ramps.red[4],
@@ -95,11 +106,24 @@ describe('shareContentFrom', () => {
     ]);
   });
 
+  it('draws a state by municipality, and says who won once it is over', () => {
+    const map = { viewBox: '0 0 10 10', cities: { '2927408': 'M0,0L1,1Z' } };
+    const { cities } = citiesResponse();
+    const bahia = { kind: 'state', code: 'BA' } as const;
+    const live = shareContentFrom(data, bahia, finalists, pt, 'x', { cities, map });
+    expect(live.map.areas).toEqual([{ d: 'M0,0L1,1Z', fill: SHARE_PALETTE.ramps.red[4] }]);
+    expect(live.map.selected).toBeUndefined();
+    expect(live.leadCounts[0]?.label).toBe('Lula lidera em');
+
+    const first = shareContentFrom(resultsResponse({ round: 1 }), bahia, finalists, pt, 'x');
+    expect(first.leadCounts[0]?.label).toBe('Lula venceu em');
+    expect(first.badge).toBe('Mais votado');
+  });
+
   it('shares a city like its state until its details load', () => {
     const salvador = { kind: 'city', state: 'BA', ibge: '2927408' } as const;
     const content = shareContentFrom(data, salvador, finalists, pt, 'x');
-    expect(content.detailMap).toBeUndefined();
-    expect([...content.focus]).toEqual(['BA']);
+    expect(focused(content)).toEqual(['BA']);
   });
 
   it("draws a country abroad on its continent's map, a tiny one with a marker", () => {
@@ -119,7 +143,7 @@ describe('shareContentFrom', () => {
       map,
     });
     expect(content.title).toBe('Haiti');
-    expect(content.detailMap?.shapes.map((s) => s.fill)).toEqual([
+    expect(content.map.areas.map((s) => s.fill)).toEqual([
       SHARE_PALETTE.ramps.red[4],
       SHARE_PALETTE.ramps.blue[4],
       SHARE_PALETTE.mapOther,
@@ -128,7 +152,7 @@ describe('shareContentFrom', () => {
       SHARE_PALETTE.mapEmpty,
       SHARE_PALETTE.mapEmpty,
     ]);
-    expect(content.detailMap?.selected).toBe('M1,20a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z');
+    expect(content.map.selected).toBe('M1,20a9,9 0 1,0 18,0a9,9 0 1,0 -18,0Z');
     expect(content.leadCounts.map((c) => [c.label, c.value])).toEqual([
       ['Lula lidera em', '1 país'],
       ['Flávio lidera em', '1 país'],
@@ -150,8 +174,7 @@ describe('shareContentFrom', () => {
       },
     );
     expect(content.title).toBe('Portugal');
-    expect(content.detailMap).toBeUndefined();
-    expect(content.focus.size).toBe(27);
+    expect(focused(content)).toHaveLength(27);
   });
 
   it('announces the winner of Brazil once the race is decided', () => {
@@ -159,7 +182,7 @@ describe('shareContentFrom', () => {
     const finalistsNow = finalistsOf(decided.country);
     const content = shareContentFrom(decided, { kind: 'country' }, finalistsNow, pt, 'x');
     expect(content.winner?.shortName).toBe('Lula');
-    expect(content.kicker).toBe('2º TURNO 2026 · BRASIL');
+    expect(content.badge).toBe('Venceu');
     expect(content.title).toBe('Lula vence');
 
     const state = shareContentFrom(decided, { kind: 'state', code: 'BA' }, finalistsNow, pt, 'x');
