@@ -45,6 +45,8 @@ Na noite do 2º turno, a seção de análise responde às perguntas mais comuns:
 ### Ver os outros cargos
 
 - Governadores, senadores, deputados federais e estaduais de 2026, prefeitos e vereadores de 2024.
+
+![Governadores de 2026: eleitos por partido e mapa dos estados na cor do partido de quem venceu](docs/images/outros-cargos.png)
 - Quem foi eleito, cadeiras por partido e votação em cada estado e cidade.
 - No computador, passe o mouse em qualquer mapa para ver o resultado do lugar.
 
@@ -58,13 +60,15 @@ O site foi feito primeiro para o celular: barra de abrangência fixa, alvos de t
 - **código para incorporar** o placar ao vivo em blogs e portais (no computador);
 - com o 2º turno decidido, a opção de compartilhar a vitória de quem venceu.
 
+Imagem, vídeo e texto saem também para governadores, senadores, deputados, prefeitos e vereadores.
+
 Imagem e vídeo vão pela folha de compartilhamento nativa (Instagram, WhatsApp…) ou podem ser baixados.
 
 <table>
   <tr>
     <td align="center" width="33%"><img src="docs/images/celular-brasil.png" alt="Placar nacional no celular" /><br /><sub>Placar no celular</sub></td>
     <td align="center" width="33%"><img src="docs/images/celular-cidade.png" alt="Resultado de Rio Branco no celular" /><br /><sub>Resultado de uma cidade</sub></td>
-    <td align="center" width="33%"><img src="docs/images/compartilhar-stories.png" alt="Imagem gerada para os Stories com o resultado da Bahia" /><br /><sub>Imagem para os Stories</sub></td>
+    <td align="center" width="33%"><img src="docs/images/compartilhar-stories.png" alt="Imagem gerada para os Stories com o resultado da Bahia e o mapa das cidades" /><br /><sub>Imagem para os Stories</sub></td>
   </tr>
 </table>
 
