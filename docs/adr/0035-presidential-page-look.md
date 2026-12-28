@@ -20,4 +20,4 @@ As páginas dos outros cargos serviram de piloto de um novo visual, aprovado em 
 ## Consequências
 
 - O código está à frente do Claude Design, que precisa receber estas telas.
-- As imagens do README e o visual das imagens compartilhadas ainda são os anteriores.
+- As imagens compartilhadas ganharam o mesmo visual na ADR 0036.

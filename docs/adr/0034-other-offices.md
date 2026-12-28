@@ -20,5 +20,5 @@ O site deve cobrir todas as eleições, com prefeitos e vereadores em 2028. Most
 
 ## Consequências
 
-- Compartilhar imagem, fixar lugar e incorporar continuam só na página presidencial.
+- Fixar lugar e incorporar continuam só na página presidencial; compartilhar chegou a todos os cargos na ADR 0036.
 - O nome "Segundo Turno" já não descreve o site inteiro; a troca está em aberto.
