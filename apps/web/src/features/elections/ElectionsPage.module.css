@@ -64,6 +64,11 @@
   font-size: 15px;
 }
 
+/* Holds the result's place: on phones the map would show up and then be pushed away. */
+.notice[aria-busy='true'] {
+  min-height: 100svh;
+}
+
 .rounds {
   display: flex;
   gap: 4px;
