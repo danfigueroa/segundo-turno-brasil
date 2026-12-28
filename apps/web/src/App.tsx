@@ -24,7 +24,7 @@ import { Footer } from './layout/Footer';
 import { Header } from './layout/Header';
 import { LoadingScreen } from './layout/LoadingScreen';
 import { documentTitle } from './lib/document-title';
-import { fullSiteUrl, isEmbed } from './lib/embed';
+import { embedCode, fullSiteUrl, isEmbed } from './lib/embed';
 import { finalistsOf, type Finalist } from './lib/finalists';
 import { isPinnable, useMyPlace } from './lib/my-place';
 import {
@@ -37,7 +37,7 @@ import {
   type Municipalities,
   type Selection,
 } from './lib/selection';
-import { SITE_HOST } from './lib/site';
+import { SITE_HOST, SITE_URL } from './lib/site';
 import { useMediaQuery } from './lib/use-media-query';
 import { usePageInViewport } from './lib/use-page-in-viewport';
 import { useView } from './lib/use-view';
@@ -219,10 +219,17 @@ export function App() {
     cities.data && stateMap.data ? { cities: cities.data.cities, map: stateMap.data } : undefined;
   const abroadDetail = abroad.data && { countries: abroad.data.countries, map: continentMap.data };
   // Loaded on tap, like the share dialog: building the image content is not needed before.
-  const getShareContent = () =>
-    import('./features/share/share-content').then(({ shareContentFrom }) =>
+  const getSharePicture = async () => {
+    const [{ shareContentFrom }, { presidentPicture }] = await Promise.all([
+      import('./features/share/share-content'),
+      import('./features/share/president-picture'),
+    ]);
+    return presidentPicture(
       shareContentFrom(data, selection, finalists, i18n, SITE_HOST, detail, abroadDetail),
+      fullSiteUrl(i18n.locale),
+      embedCode(SITE_URL, selection, i18n),
     );
+  };
 
   return (
     <>
@@ -260,8 +267,7 @@ export function App() {
               cities={cities.data?.cities}
             >
               <ShareButton
-                getContent={getShareContent}
-                selection={selection}
+                getPicture={getSharePicture}
                 label={shareLabel(
                   selection,
                   i18n,

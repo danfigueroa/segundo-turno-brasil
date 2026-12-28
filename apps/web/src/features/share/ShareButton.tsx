@@ -1,6 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import type { Selection } from '../../lib/selection';
-import type { ShareContent } from './share-content';
+import type { SharePicture } from './picture';
 import styles from './Share.module.css';
 
 /** Loaded on demand: the canvas renderer is not needed until someone shares. */
@@ -11,20 +10,19 @@ interface Props {
    * Built when the user taps, from the data on screen at that moment; async so the code
    * that builds it loads on demand too.
    */
-  readonly getContent: () => Promise<ShareContent>;
+  readonly getPicture: () => Promise<SharePicture>;
   readonly label: string;
-  readonly selection: Selection;
 }
 
-export function ShareButton({ getContent, label, selection }: Props) {
-  const [content, setContent] = useState<ShareContent>();
+export function ShareButton({ getPicture, label }: Props) {
+  const [picture, setPicture] = useState<SharePicture>();
 
   return (
     <>
       <button
         type="button"
         className={styles.button}
-        onClick={() => void getContent().then(setContent)}
+        onClick={() => void getPicture().then(setPicture)}
       >
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
           <path
@@ -38,13 +36,9 @@ export function ShareButton({ getContent, label, selection }: Props) {
         </svg>
         {label}
       </button>
-      {content && (
+      {picture && (
         <Suspense fallback={null}>
-          <ShareDialog
-            content={content}
-            selection={selection}
-            onClose={() => setContent(undefined)}
-          />
+          <ShareDialog picture={picture} onClose={() => setPicture(undefined)} />
         </Suspense>
       )}
     </>

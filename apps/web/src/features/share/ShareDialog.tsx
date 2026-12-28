@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { loadShareFonts, renderShareImage, type ShareFormat } from './render-share-image';
-import type { ShareContent } from './share-content';
+import { renderPicture, type ShareFormat, type SharePicture } from './picture';
 import {
   canShareFile,
   canvasToFile,
@@ -10,18 +9,12 @@ import {
   type TextShareOutcome,
 } from './share-file';
 import { useI18n } from '../../i18n/i18n-context';
-import { embedCode, fullSiteUrl } from '../../lib/embed';
-import { SITE_URL } from '../../lib/site';
 import { useMediaQuery } from '../../lib/use-media-query';
-import type { Selection } from '../../lib/selection';
-import { shareTextOf } from './share-text';
 import { canMakeVideo, makeShareVideo } from './encode-share-video';
 import styles from './Share.module.css';
 
 interface Props {
-  readonly content: ShareContent;
-  /** What is on screen, for the embed code. */
-  readonly selection: Selection;
+  readonly picture: SharePicture;
   readonly onClose: () => void;
 }
 
@@ -36,9 +29,8 @@ const FORMATS: readonly ShareFormat[] = ['story', 'feed'];
  * Previews the share image and prepares the file up front, so the share button can call
  * `navigator.share` synchronously within the tap (a Safari requirement).
  */
-export default function ShareDialog({ content, selection, onClose }: Props) {
-  const i18n = useI18n();
-  const { m } = i18n;
+export default function ShareDialog({ picture, onClose }: Props) {
+  const { m } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [format, setFormat] = useState<ShareFormat>('story');
   const [prepared, setPrepared] = useState<Prepared>();
@@ -60,10 +52,10 @@ export default function ShareDialog({ content, selection, onClose }: Props) {
   useEffect(() => {
     let cancelled = false;
     let previewUrl: string | undefined;
-    const fileName = `apuracao-2026-${content.title.toLowerCase().replace(/\s+/g, '-')}.png`;
 
-    loadShareFonts()
-      .then(() => canvasToFile(renderShareImage(content, format), fileName))
+    picture
+      .load()
+      .then(() => canvasToFile(renderPicture(picture, format), `${picture.fileName}.png`))
       .then((file) => {
         if (cancelled) return;
         previewUrl = URL.createObjectURL(file);
@@ -77,24 +69,20 @@ export default function ShareDialog({ content, selection, onClose }: Props) {
       setPrepared(undefined);
       setVideo(undefined);
     };
-  }, [content, format]);
+  }, [picture, format]);
 
   const recordVideo = () => {
     setVideo('recording');
-    loadShareFonts()
-      .then(() => makeShareVideo(content, format))
+    picture
+      .load()
+      .then(() => makeShareVideo(picture, format))
       .then(setVideo)
       .catch(() => setVideo('failed'));
   };
 
-  const text =
-    content.round === 1
-      ? m.share.sheetFirstRound(content.title, content.siteUrl)
-      : m.share.sheetRunoff(content.title, content.siteUrl);
-
   // A refused share (a file type or size the browser rejects) points to the download.
   const share = (file: File) => {
-    shareFile(file, text).catch(() => setTextOutcome('share-failed'));
+    shareFile(file, picture.sheet).catch(() => setTextOutcome('share-failed'));
   };
 
   return (
@@ -128,7 +116,7 @@ export default function ShareDialog({ content, selection, onClose }: Props) {
 
       <div className={styles.preview} data-format={format}>
         {prepared ? (
-          <img src={prepared.previewUrl} alt={m.share.preview(content.title)} />
+          <img src={prepared.previewUrl} alt={m.share.preview(picture.title)} />
         ) : (
           <span>{error ? m.share.imageFailed : m.share.making}</span>
         )}
@@ -152,19 +140,17 @@ export default function ShareDialog({ content, selection, onClose }: Props) {
         <button
           type="button"
           className={styles.secondary}
-          onClick={() =>
-            void shareText(shareTextOf(content, fullSiteUrl(i18n.locale))).then(setTextOutcome)
-          }
+          onClick={() => void shareText(picture.text).then(setTextOutcome)}
         >
           {m.share.asText}
         </button>
-        {wide && (
+        {wide && picture.embed && (
           <button
             type="button"
             className={styles.secondary}
             onClick={() =>
               void navigator.clipboard
-                .writeText(embedCode(SITE_URL, selection, i18n))
+                .writeText(picture.embed ?? '')
                 .then(() => setTextOutcome('embed-copied'))
                 .catch(() => setTextOutcome('failed'))
             }

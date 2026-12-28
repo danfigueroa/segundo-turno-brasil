@@ -13,6 +13,8 @@ export const SHARE_PALETTE = {
   brand: '#00843d',
   yellow: '#ffd60a',
   track: '#e3e6de',
+  /** Tags other than who won. */
+  pill: '#e8ebe3',
   others: '#c9cec6',
   mapEmpty: '#daded5',
   /** Countries without Brazilian polling stations, on a continent map. */

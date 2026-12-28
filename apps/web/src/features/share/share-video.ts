@@ -1,5 +1,4 @@
-import { drawShareImage, LAYOUTS, type ShareFormat } from './render-share-image';
-import type { ShareContent } from './share-content';
+import { SIZES, type ShareFormat, type SharePicture } from './picture';
 
 /**
  * MP4 first: Instagram and WhatsApp take it everywhere; WebM where it is all there is.
@@ -32,9 +31,9 @@ export const VIDEO_TIMING: VideoTiming = { introMs: 2500, holdMs: 3500 };
 export const VIDEO_FPS = 30;
 
 /** File name of the video: `apuracao-2026-bahia.mp4`. */
-export function videoFileName(title: string, mimeType: string): string {
+export function videoFileName(name: string, mimeType: string): string {
   const extension = mimeType.startsWith('video/mp4') ? 'mp4' : 'webm';
-  return `apuracao-2026-${title.toLowerCase().replace(/\s+/g, '-')}.${extension}`;
+  return `${name}.${extension}`;
 }
 
 /** Extra time before a recording that stopped producing data is given up. */
@@ -48,16 +47,16 @@ const STALL_MARGIN_MS = 5000;
  * Chrome on Android produces for large canvases.
  */
 export function recordShareVideo(
-  content: ShareContent,
+  picture: SharePicture,
   format: ShareFormat,
   mimeType: string,
   timing: VideoTiming = VIDEO_TIMING,
 ): Promise<File> {
-  const layout = LAYOUTS[format];
+  const { width, height } = SIZES[format];
   const canvas = document.createElement('canvas');
-  canvas.width = layout.width;
-  canvas.height = layout.height;
-  drawShareImage(canvas, content, format, 0);
+  canvas.width = width;
+  canvas.height = height;
+  picture.draw(canvas, format, 0);
 
   const stream = canvas.captureStream(VIDEO_FPS);
   const stopTracks = () => stream.getTracks().forEach((track) => track.stop());
@@ -96,7 +95,7 @@ export function recordShareVideo(
       clearTimeout(watchdog);
       stopTracks();
       const type = mimeType.split(';')[0] ?? mimeType;
-      const file = new File(chunks, videoFileName(content.title, mimeType), { type });
+      const file = new File(chunks, videoFileName(picture.fileName, mimeType), { type });
       if (file.size > 0) resolve(file);
       else reject(new Error('The share video came out empty'));
     };
@@ -112,7 +111,7 @@ export function recordShareVideo(
     const tick = (now: number) => {
       if (recorder.state !== 'recording') return;
       const elapsed = now - start;
-      drawShareImage(canvas, content, format, elapsed / timing.introMs);
+      picture.draw(canvas, format, elapsed / timing.introMs);
       if (elapsed < timing.introMs + timing.holdMs) requestAnimationFrame(tick);
       else recorder.stop();
     };

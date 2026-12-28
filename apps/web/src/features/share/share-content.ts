@@ -22,6 +22,9 @@ import {
 import type { I18n } from '../../i18n/i18n';
 import type { Messages } from '../../i18n/messages/pt-BR';
 import { countryOf, resolveTally, selectionTitle, type Selection } from '../../lib/selection';
+import { abstentionOf } from '../../lib/abstention';
+import { BRAZIL_MAP } from '../map/brazil-map';
+import type { MapArea, PictureMap } from './frame';
 import type { StateMapShape } from '../state-map/state-maps';
 import type { ContinentMapShape } from '../world-map/continent-maps';
 import { winnerOf } from '../../lib/winner';
@@ -44,45 +47,41 @@ export interface ShareContent {
    * reads "Lula vence" instead of "Brasil".
    */
   readonly winner: Finalist | undefined;
-  /** "1º TURNO 2026 · RESULTADO FINAL". */
-  readonly kicker: string;
+  /** "Presidente 2026 · 2º turno · Resultado final". */
+  readonly subtitle: string;
+  /** The place, or "Lula vence". */
   readonly title: string;
+  /** The place, always. */
+  readonly place: string;
+  /** Nothing left to count. */
+  readonly final: boolean;
+  /** Next to whoever has more votes: "Venceu", "Mais votado" or "Lidera". */
+  readonly badge: string;
   readonly results: readonly FinalistResult[];
   readonly leaderNumber: string | undefined;
   /** Votes of everyone else (first round), drawn gray in the bar. */
   readonly othersVotes: number;
-  /** Bottom line of the result card: margin and, in the first round, the others' share. */
+  /** Bottom line of the card: margin and the others' share (first round) or the abstention. */
   readonly notes: readonly [string, string];
   /** 0–100. */
   readonly counted: number;
   /** "Fonte: TSE · 05/10, 12:51". */
   readonly source: string;
-  readonly mapFills: Readonly<Record<StateCode, string>>;
-  /** States outside the selection are drawn faded. */
-  readonly focus: ReadonlySet<StateCode>;
   /**
-   * Drawn instead of the map of Brazil: a city on its state's municipal map, a country
-   * abroad on the map of its continent.
+   * Brazil, with the states outside the selection faded; a state or a city on the state's
+   * municipal map; a country abroad on the map of its continent.
    */
-  readonly detailMap: DetailMap | undefined;
+  readonly map: PictureMap;
   /**
    * How many states each finalist leads, within the region or the whole country; for a
-   * city, how many of its state's municipalities; for a country abroad, how many
+   * state or a city, how many of the state's municipalities; for a country abroad, how many
    * countries.
    */
   readonly leadCounts: readonly LeadCount[];
   readonly siteUrl: string;
 }
 
-/** Areas colored by leader (municipalities or countries), with the selected one outlined. */
-export interface DetailMap {
-  readonly viewBox: string;
-  readonly shapes: readonly { readonly d: string; readonly fill: string }[];
-  /** Path of the selected area. */
-  readonly selected: string | undefined;
-}
-
-/** The selected state's municipalities and their map, to share a city. */
+/** The selected state's municipalities and their map, to share the state or a city. */
 export interface StateDetail {
   readonly cities: readonly MunicipalityResult[];
   readonly map: StateMapShape;
@@ -104,12 +103,17 @@ function statesText(count: number, withDistrict: boolean, { share }: Messages): 
   return count === 0 ? share.district : share.withDistrict(states);
 }
 
+/** "Lula lidera em", or "Lula venceu em" once there is nothing left to count. */
+const leadLabel = (f: Finalist, final: boolean, { share }: Messages): string =>
+  final ? share.wonIn(f.shortName) : share.leadsIn(f.shortName);
+
 /** Leads per finalist; the Federal District is not a state, so it is named apart. */
 function leadCountsOf(
   data: ResultsResponse,
   finalists: readonly Finalist[],
   codes: readonly StateCode[],
   { m }: I18n,
+  final: boolean,
 ): LeadCount[] {
   const leaders = codes.map((code) => ({
     code,
@@ -120,7 +124,7 @@ function leadCountsOf(
     const district = led.some(({ code }) => code === 'DF');
     return {
       hue: f.hue,
-      label: m.share.leadsIn(f.shortName),
+      label: leadLabel(f, final, m),
       value: statesText(led.length - (district ? 1 : 0), district, m),
     };
   });
@@ -132,7 +136,7 @@ export function shareContentFrom(
   finalists: readonly Finalist[],
   i18n: I18n,
   siteUrl: string,
-  /** Needed to share a city; without it, a city is shared like its state. */
+  /** Needed for the municipal map; without it, a state or a city is drawn on Brazil's. */
   detail?: StateDetail,
   /** Needed to share a country abroad; without it, it is shared like abroad. */
   abroad?: AbroadDetail,
@@ -156,10 +160,6 @@ export function shareContentFrom(
     return fill ?? SHARE_PALETTE.mapEmpty;
   };
   const fillOf = (scopeTally: Tally) => fillOfLead(leadOf(finalistResults(scopeTally, finalists)));
-  const mapFills = Object.fromEntries(
-    STATE_CODES.map((code) => [code, fillOf(data.states[code])]),
-  ) as Record<StateCode, string>;
-
   const focus = new Set(
     STATE_CODES.filter(
       (code) =>
@@ -174,12 +174,14 @@ export function shareContentFrom(
   const countScope =
     selection.kind === 'region' ? STATE_CODES.filter((code) => focus.has(code)) : STATE_CODES;
 
-  const detailMap =
-    selection.kind === 'city' && detail
-      ? municipalMapOf(detail, selection.ibge, (votes) => fillOfLead(leadOfVotes(votes, finalists)))
+  const municipalMap =
+    detail && (selection.kind === 'state' || selection.kind === 'city')
+      ? municipalMapOf(detail, selection.kind === 'city' ? selection.ibge : undefined, (votes) =>
+          fillOfLead(leadOfVotes(votes, finalists)),
+        )
       : undefined;
   const cityLeadCounts =
-    detailMap && cities ? cityLeadCountsOf(cities, finalists, i18n) : undefined;
+    municipalMap && cities ? cityLeadCountsOf(cities, finalists, i18n, final) : undefined;
 
   const country = countryOf(selection, countries);
   const continentMap =
@@ -189,56 +191,72 @@ export function shareContentFrom(
         )
       : undefined;
   const countryLeadCounts =
-    countries && country ? countryLeadCountsOf(countries, finalists, i18n) : undefined;
+    countries && country ? countryLeadCountsOf(countries, finalists, i18n, final) : undefined;
 
   const winner = selection.kind === 'country' ? winnerOf(data, finalists) : undefined;
   const { updatedAt } = tally;
   const { m, f } = i18n;
-  const round = `${m.round.labels[data.round]} 2026`;
+  const place = selectionTitle(selection, i18n, cities, countries);
+  const abstention = abstentionOf(tally);
+  const status = final ? m.share.final : m.share.live;
+  const [selectedState] = focus.size === 1 ? focus : [];
   return {
     i18n,
     round: data.round,
     winner,
-    kicker: (winner
-      ? `${round} · ${m.places.brazil}`
-      : `${round} · ${final ? m.share.final : m.share.live}`
-    ).toLocaleUpperCase(i18n.locale),
-    title: winner
-      ? m.share.wins(winner.shortName)
-      : selectionTitle(selection, i18n, cities, countries),
+    subtitle: [
+      `${m.elections.offices.presidente} 2026`,
+      m.round.labels[data.round],
+      status.charAt(0).toLocaleUpperCase(i18n.locale) + status.slice(1),
+    ].join(' · '),
+    title: winner ? m.share.wins(winner.shortName) : place,
+    place,
+    final,
+    badge: winner ? m.result.won : final ? m.result.mostVoted : m.result.leads,
     results,
     leaderNumber: lead?.leader.number,
     othersVotes: others.reduce((sum, c) => sum + c.votes, 0),
     notes: [
       lead ? m.share.difference(f.points(lead.margin)) : m.common.noVotes,
-      others.length > 0 ? m.share.others(f.percent(othersShare)) : '',
+      others.length > 0
+        ? m.share.others(f.percent(othersShare))
+        : abstention === undefined
+          ? ''
+          : `${m.result.abstention}: ${f.percent(abstention)}`,
     ],
     counted,
     source: final
       ? m.share.sourceFinal(f.date(updatedAt), f.time(updatedAt))
       : m.share.sourceLive(f.time(updatedAt)),
-    mapFills,
-    focus,
-    detailMap: detailMap ?? continentMap,
+    map: municipalMap ??
+      continentMap ?? {
+        viewBox: BRAZIL_MAP.viewBox,
+        areas: STATE_CODES.map((code) => ({
+          d: BRAZIL_MAP.states[code].d,
+          fill: fillOf(data.states[code]),
+          alpha: focus.has(code) ? 1 : 0.25,
+        })),
+        selected: selectedState && BRAZIL_MAP.states[selectedState].d,
+      },
     leadCounts:
-      cityLeadCounts ?? countryLeadCounts ?? leadCountsOf(data, finalists, countScope, i18n),
+      cityLeadCounts ?? countryLeadCounts ?? leadCountsOf(data, finalists, countScope, i18n, final),
     siteUrl,
   };
 }
 
 function municipalMapOf(
   { cities, map }: StateDetail,
-  selected: string,
+  selected: string | undefined,
   fillOf: (votes: MunicipalityResult['votes']) => string,
-): DetailMap {
+): PictureMap {
   const byIbge = new Map(cities.map((c) => [c.ibge, c]));
   return {
     viewBox: map.viewBox,
-    shapes: Object.entries(map.cities).map(([ibge, d]) => {
+    areas: Object.entries(map.cities).map(([ibge, d]): MapArea => {
       const city = byIbge.get(ibge);
       return { d, fill: city ? fillOf(city.votes) : SHARE_PALETTE.mapEmpty };
     }),
-    selected: map.cities[selected],
+    selected: selected && map.cities[selected],
   };
 }
 
@@ -246,11 +264,12 @@ function cityLeadCountsOf(
   cities: readonly MunicipalityResult[],
   finalists: readonly Finalist[],
   { m }: I18n,
+  final: boolean,
 ): LeadCount[] {
   const wins = cityWins(cityRows(cities, finalists), finalists);
   return finalists.map((f) => ({
     hue: f.hue,
-    label: m.share.leadsIn(f.shortName),
+    label: leadLabel(f, final, m),
     value: m.lists.cities(wins[f.number] ?? 0),
   }));
 }
@@ -265,7 +284,7 @@ function continentMapOf(
   countries: readonly CountryResult[],
   selected: CountryResult,
   fillOf: (votes: CountryResult['votes']) => string,
-): DetailMap {
+): PictureMap {
   const byName = new Map(countries.map((c) => [c.name, c]));
   const fill = (name: string | undefined, brazil: boolean | undefined) => {
     const country = name ? byName.get(name) : undefined;
@@ -292,7 +311,7 @@ function continentMapOf(
     markers.find((m) => m.name === selected.name) ?? shapes.find((s) => s.name === selected.name);
   return {
     viewBox: map.viewBox,
-    shapes: shapes.map(({ d, fill }) => ({ d, fill })),
+    areas: shapes.map(({ d, fill }) => ({ d, fill })),
     selected: outline?.d,
   };
 }
@@ -306,11 +325,12 @@ function countryLeadCountsOf(
   countries: readonly CountryResult[],
   finalists: readonly Finalist[],
   { m }: I18n,
+  final: boolean,
 ): LeadCount[] {
   const { wins } = countryStandings(countryRows(countries, finalists), finalists);
   return finalists.map((f) => ({
     hue: f.hue,
-    label: m.share.leadsIn(f.shortName),
+    label: leadLabel(f, final, m),
     value: m.lists.countries(wins[f.number] ?? 0),
   }));
 }

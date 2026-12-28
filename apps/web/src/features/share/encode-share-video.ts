@@ -1,5 +1,4 @@
-import { drawShareImage, LAYOUTS, type ShareFormat } from './render-share-image';
-import type { ShareContent } from './share-content';
+import { SIZES, type ShareFormat, type SharePicture } from './picture';
 import {
   recordShareVideo,
   VIDEO_FPS,
@@ -31,13 +30,13 @@ export function canMakeVideo(): boolean {
  * Android. Mediabunny is loaded only here.
  */
 export async function encodeShareVideo(
-  content: ShareContent,
+  picture: SharePicture,
   format: ShareFormat,
   timing: VideoTiming = VIDEO_TIMING,
 ): Promise<File> {
   const { BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, canEncodeVideo } =
     await import('mediabunny');
-  const { width, height } = LAYOUTS[format];
+  const { width, height } = SIZES[format];
   const quality = new Quality({ bitrate: BITRATE });
   if (!(await canEncodeVideo('avc', { width, height, quality, frameRate: VIDEO_FPS }))) {
     throw new VideoUnsupportedError();
@@ -59,7 +58,7 @@ export async function encodeShareVideo(
       // The hold repeats the final frame: it is drawn once.
       if (!final) {
         const progress = (frame * 1000) / VIDEO_FPS / timing.introMs;
-        drawShareImage(canvas, content, format, progress);
+        picture.draw(canvas, format, progress);
         final = progress >= 1;
       }
       await source.add(frame / VIDEO_FPS, 1 / VIDEO_FPS);
@@ -71,7 +70,7 @@ export async function encodeShareVideo(
   }
 
   if (!target.buffer) throw new Error('The share video came out empty');
-  return new File([target.buffer], videoFileName(content.title, 'video/mp4'), {
+  return new File([target.buffer], videoFileName(picture.fileName, 'video/mp4'), {
     type: 'video/mp4',
   });
 }
@@ -80,12 +79,12 @@ export async function encodeShareVideo(
  * The share video: encoded with WebCodecs where possible, otherwise recorded in real time
  * with `MediaRecorder` (older browsers).
  */
-export async function makeShareVideo(content: ShareContent, format: ShareFormat): Promise<File> {
+export async function makeShareVideo(picture: SharePicture, format: ShareFormat): Promise<File> {
   try {
-    return await encodeShareVideo(content, format);
+    return await encodeShareVideo(picture, format);
   } catch (error) {
     const mimeType = videoMimeType();
     if (!mimeType) throw error;
-    return recordShareVideo(content, format, mimeType);
+    return recordShareVideo(picture, format, mimeType);
   }
 }

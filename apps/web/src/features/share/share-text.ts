@@ -14,7 +14,7 @@ export function shareTextOf(content: ShareContent, url: string): string {
     ? `✅ ${m.share.winnerHeading(content.winner.name)}`
     : content.round === 1
       ? `🗳️ ${m.share.firstRoundHeading(content.title)}`
-      : `🗳️ ${m.share.runoffHeading(content.title)}`;
+      : `🗳️ ${(content.final ? m.share.finalHeading : m.share.runoffHeading)(content.title)}`;
   const results = content.results.map(
     (r) =>
       `${HUE_EMOJI[r.hue]} ${r.name}: ${f.percent(r.share)} (${m.common.votes(r.votes, f.votes(r.votes))})`,
@@ -27,6 +27,6 @@ export function shareTextOf(content: ShareContent, url: string): string {
     `📊 ${m.common.sectionsCounted(f.counted(content.counted))}`,
     `🕒 ${content.source}`,
     '',
-    content.round === 1 ? m.share.see(url) : m.share.follow(url),
+    content.final ? m.share.see(url) : m.share.follow(url),
   ].join('\n');
 }
