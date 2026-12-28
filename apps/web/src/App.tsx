@@ -285,6 +285,7 @@ export function App() {
           {isAbroad(selection) ? (
             <Suspense fallback={null}>
               <WorldMap
+                data={data}
                 abroad={abroad.data}
                 finalists={finalists}
                 selection={selection}
@@ -294,6 +295,7 @@ export function App() {
           ) : uf ? (
             <Suspense fallback={null}>
               <StateMap
+                data={data}
                 uf={uf}
                 map={stateMap.data}
                 selection={selection}

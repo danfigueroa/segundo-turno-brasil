@@ -1,6 +1,14 @@
 import type { ResultsResponse } from '@stb/contracts';
-import { countedPercentage, STATE_CODES, STATES, type StateCode, type Tally } from '@stb/domain';
+import {
+  countedPercentage,
+  isStateCode,
+  STATE_CODES,
+  STATES,
+  type StateCode,
+  type Tally,
+} from '@stb/domain';
 import { useState, type KeyboardEvent } from 'react';
+import { HoverOutline, MapHover } from '../../components/MapHover';
 import { abstentionOf, abstentionStep } from '../../lib/abstention';
 import { finalistResults, leadOf, type Finalist } from '../../lib/finalists';
 import { useMediaQuery } from '../../lib/use-media-query';
@@ -12,6 +20,7 @@ import { emphasisOf, type Area } from './emphasis';
 import styles from './BrazilMap.module.css';
 import { AbstentionLegend, MapLegend } from './MapLegend';
 import { StateSelect } from './StateSelect';
+import { TallyHover } from './TallyHover';
 
 interface Props {
   readonly data: ResultsResponse;
@@ -81,6 +90,7 @@ export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
               : m.map.noVotes,
           };
     return {
+      'data-place': area,
       'aria-pressed': isSelected(area),
       'aria-label': `${areaName(area)}: ${look.status}, ${m.common.counted(f.percent(counted))}`,
       'data-hue': look.hue,
@@ -104,6 +114,11 @@ export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
       }
     },
   });
+
+  const hover = (place: string) => {
+    const area = place === 'abroad' || isStateCode(place) ? place : undefined;
+    return area && <TallyHover name={areaName(area)} tally={tallyOf(area)} finalists={finalists} />;
+  };
 
   return (
     <section className={`card ${styles.card}`} aria-labelledby="map-title">
@@ -140,7 +155,7 @@ export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
         )}
       </div>
 
-      <div className={styles.container}>
+      <MapHover className={styles.container} describe={hover}>
         <svg
           className={styles.map}
           viewBox={BRAZIL_MAP.viewBox}
@@ -163,6 +178,7 @@ export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
               </text>
             );
           })}
+          <HoverOutline width={4} />
         </svg>
         <button
           type="button"
@@ -171,7 +187,7 @@ export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
         >
           {m.places.abroad}
         </button>
-      </div>
+      </MapHover>
 
       <StateSelect
         className={styles.select}

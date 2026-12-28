@@ -71,7 +71,6 @@
   fill: var(--map-empty);
   stroke: var(--map-stroke);
   stroke-width: 2;
-  /* No hover effect in the design: only selection and focus change a state. */
   stroke-linejoin: round;
   cursor: pointer;
   transition:

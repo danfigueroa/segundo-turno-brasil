@@ -1,19 +1,23 @@
+import type { ResultsResponse } from '@stb/contracts';
 import { STATES, type StateCode } from '@stb/domain';
 import { memo, useMemo, type MouseEvent } from 'react';
+import { HoverOutline, MapHover } from '../../components/MapHover';
 import { useI18n } from '../../i18n/i18n-context';
 import { leadOfVotes, type Finalist, type StateLead } from '../../lib/finalists';
 import { formatName } from '../../lib/format';
 import { useMediaQuery } from '../../lib/use-media-query';
-import type { Municipalities, Selection } from '../../lib/selection';
+import { resolveTally, type Municipalities, type Selection } from '../../lib/selection';
 import mapStyles from '../map/BrazilMap.module.css';
 import { MapLegend } from '../map/MapLegend';
 import { StateSelect } from '../map/StateSelect';
+import { TallyHover } from '../map/TallyHover';
 import { cityLabel } from './city-label';
 import { CitySelect } from './CitySelect';
 import type { StateMapShape } from './state-maps';
 import styles from './StateMap.module.css';
 
 interface Props {
+  readonly data: ResultsResponse;
   readonly uf: StateCode;
   /** The state's municipal map; `undefined` while loading. */
   readonly map: StateMapShape | undefined;
@@ -43,7 +47,7 @@ const CityShape = memo(function CityShape({ ibge, d, lead, selected }: CityShape
     <path
       d={d}
       className={`${mapStyles.state} ${styles.city}`}
-      data-ibge={ibge}
+      data-place={ibge}
       data-hue={lead?.hue ?? 'none'}
       data-intensity={lead?.intensity ?? 0}
       data-selected={selected || undefined}
@@ -68,7 +72,7 @@ function sameShape(a: CityShapeProps, b: CityShapeProps): boolean {
  * keyboard and screen reader path, as hundreds of shapes cannot all take focus. The
  * selected city is named on the map, and the selects jump to another state or city.
  */
-export default function StateMap({ uf, map, selection, cities, finalists, onSelect }: Props) {
+export default function StateMap({ data, uf, map, selection, cities, finalists, onSelect }: Props) {
   const { m } = useI18n();
   const wide = useMediaQuery('(min-width: 960px)');
   const byIbge = useMemo(() => new Map(cities?.map((c) => [c.ibge, c])), [cities]);
@@ -81,7 +85,7 @@ export default function StateMap({ uf, map, selection, cities, finalists, onSele
   const shapes = useMemo(() => Object.entries(map?.cities ?? {}), [map]);
   // One click handler for every shape; a shape with no results is not selectable.
   const pick = (event: MouseEvent<SVGSVGElement>) => {
-    const ibge = event.target instanceof Element ? event.target.getAttribute('data-ibge') : null;
+    const ibge = event.target instanceof Element ? event.target.getAttribute('data-place') : null;
     if (ibge && byIbge.has(ibge)) onSelect({ kind: 'city', state: uf, ibge });
   };
   const selectedCity = selectedIbge ? byIbge.get(selectedIbge) : undefined;
@@ -91,6 +95,12 @@ export default function StateMap({ uf, map, selection, cities, finalists, onSele
     map && selectedCity && selectedShape
       ? cityLabel(selectedShape, map.viewBox, fontSize)
       : undefined;
+
+  const hover = (ibge: string) => {
+    const city = byIbge.get(ibge);
+    const tally = city && resolveTally(data, { kind: 'city', state: uf, ibge }, cities);
+    return tally && <TallyHover name={formatName(city.name)} tally={tally} finalists={finalists} />;
+  };
 
   return (
     <section className={`card ${mapStyles.card} ${styles.layout}`} aria-labelledby="map-title">
@@ -103,7 +113,7 @@ export default function StateMap({ uf, map, selection, cities, finalists, onSele
         </p>
       </div>
 
-      <div className={mapStyles.container}>
+      <MapHover className={mapStyles.container} describe={hover}>
         {map ? (
           <svg
             className={mapStyles.map}
@@ -138,11 +148,12 @@ export default function StateMap({ uf, map, selection, cities, finalists, onSele
                 {formatName(selectedCity.name)}
               </text>
             )}
+            <HoverOutline width={2.5} />
           </svg>
         ) : (
           <div className={styles.placeholder} aria-hidden="true" />
         )}
-      </div>
+      </MapHover>
 
       <div className={`${mapStyles.select} ${styles.selects}`}>
         <StateSelect

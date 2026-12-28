@@ -1,19 +1,28 @@
-import type { AbroadResponse } from '@stb/contracts';
+import type { AbroadResponse, ResultsResponse } from '@stb/contracts';
 import { CONTINENT_CODES, type ContinentCode } from '@stb/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { HoverOutline, MapHover } from '../../components/MapHover';
 import { useI18n } from '../../i18n/i18n-context';
 import { leadOfVotes, type Finalist } from '../../lib/finalists';
-import { abroadCountry, countryOf, COUNTRY, type Selection } from '../../lib/selection';
+import {
+  abroadCountry,
+  countryOf,
+  COUNTRY,
+  resolveTally,
+  type Selection,
+} from '../../lib/selection';
 import { useMediaQuery } from '../../lib/use-media-query';
 import filterStyles from '../countries/CountriesList.module.css';
 import mapStyles from '../map/BrazilMap.module.css';
 import { MapLegend } from '../map/MapLegend';
+import { TallyHover } from '../map/TallyHover';
 import { loadContinentMap } from './continent-maps';
 import { countryLabels } from './country-labels';
 import styles from './WorldMap.module.css';
 
 interface Props {
+  readonly data: ResultsResponse;
   /** Votes abroad by country; `undefined` while loading (the countries are drawn gray). */
   readonly abroad: AbroadResponse | undefined;
   readonly finalists: readonly Finalist[];
@@ -39,7 +48,7 @@ const MARKER_RADIUS = 9;
  * legend as the states), the others in a lighter gray. Tapping a country selects it, like
  * a state; the list by country below is the keyboard and screen reader path.
  */
-export default function WorldMap({ abroad, finalists, selection, onSelect }: Props) {
+export default function WorldMap({ data, abroad, finalists, selection, onSelect }: Props) {
   const { m, country: countryName } = useI18n();
   const wide = useMediaQuery('(min-width: 960px)');
   const [continent, setContinent] = useState<ContinentCode>(FIRST_CONTINENT);
@@ -91,6 +100,14 @@ export default function WorldMap({ abroad, finalists, selection, onSelect }: Pro
     })
     .join(', ');
 
+  const hover = (name: string) => (
+    <TallyHover
+      name={countryName(name)}
+      tally={resolveTally(data, abroadCountry(name), undefined, abroad?.countries)}
+      finalists={finalists}
+    />
+  );
+
   return (
     <section className={`card ${mapStyles.card} ${styles.layout}`} aria-labelledby="map-title">
       <div className={mapStyles.head}>
@@ -120,7 +137,7 @@ export default function WorldMap({ abroad, finalists, selection, onSelect }: Pro
         ))}
       </div>
 
-      <div className={styles.container}>
+      <MapHover className={styles.container} describe={hover}>
         {map.data ? (
           <svg
             className={styles.map}
@@ -140,6 +157,7 @@ export default function WorldMap({ abroad, finalists, selection, onSelect }: Pro
                   key={shape.name ?? index}
                   d={shape.d}
                   className={`${mapStyles.state} ${styles.country}`}
+                  data-place={country?.name}
                   data-hue={lead?.hue ?? 'none'}
                   data-intensity={lead?.intensity ?? 0}
                   data-kind={shape.brazil ? 'brazil' : shape.name ? undefined : 'other'}
@@ -159,6 +177,7 @@ export default function WorldMap({ abroad, finalists, selection, onSelect }: Pro
                     cy={y}
                     r={MARKER_RADIUS}
                     className={`${mapStyles.state} ${styles.country}`}
+                    data-place={country.name}
                     data-hue={lead?.hue ?? 'none'}
                     data-intensity={lead?.intensity ?? 0}
                     data-selected={country === selected || undefined}
@@ -189,11 +208,12 @@ export default function WorldMap({ abroad, finalists, selection, onSelect }: Pro
                 {label.name}
               </text>
             ))}
+            <HoverOutline width={2.5} />
           </svg>
         ) : (
           <div className={styles.placeholder} aria-hidden="true" />
         )}
-      </div>
+      </MapHover>
 
       <button type="button" className={styles.back} onClick={() => onSelect(COUNTRY)}>
         {m.map.backToBrazil}
