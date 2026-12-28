@@ -45,10 +45,10 @@ Na noite do 2º turno, a seção de análise responde às perguntas mais comuns:
 ### Ver os outros cargos
 
 - Governadores, senadores, deputados federais e estaduais de 2026, prefeitos e vereadores de 2024.
-
-![Governadores de 2026: eleitos por partido e mapa dos estados na cor do partido de quem venceu](docs/images/outros-cargos.png)
 - Quem foi eleito, cadeiras por partido e votação em cada estado e cidade.
 - No computador, passe o mouse em qualquer mapa para ver o resultado do lugar.
+
+![Governadores de 2026: eleitos por partido e mapa dos estados na cor do partido de quem venceu](docs/images/outros-cargos.png)
 
 ### Usar no celular e compartilhar
 
