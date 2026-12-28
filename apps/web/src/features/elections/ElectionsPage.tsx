@@ -1,5 +1,13 @@
 import { decodeRace } from '@stb/contracts';
-import { abstentionShare, OFFICE_INFO, shareOf, STATES, type Race, type Round } from '@stb/domain';
+import {
+  abstentionShare,
+  isStateCode,
+  OFFICE_INFO,
+  shareOf,
+  STATES,
+  type Race,
+  type Round,
+} from '@stb/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useElectionOverview, useElectionState } from '../../api/elections';
@@ -12,7 +20,10 @@ import { electionHash, parseElectionHash, type ElectionView } from '../../lib/el
 import { formatName } from '../../lib/format';
 import { useMediaQuery } from '../../lib/use-media-query';
 import appStyles from '../../App.module.css';
+import { fullSiteUrl } from '../../lib/embed';
+import { SITE_HOST } from '../../lib/site';
 import { BRAZIL_MAP } from '../map/brazil-map';
+import { ShareButton } from '../share/ShareButton';
 import { loadStateMap } from '../state-map/state-maps';
 import {
   cityPlaces,
@@ -32,6 +43,10 @@ import styles from './ElectionsPage.module.css';
 
 /** States with room for an abbreviation on the map; the list has the others. */
 const UNLABELED = new Set(['DF', 'SE', 'AL', 'PB', 'PE', 'RN', 'ES', 'RJ']);
+
+/** Middle of a state, where the colors of its two senators meet. */
+const centerOf = (place: string) =>
+  isStateCode(place) ? BRAZIL_MAP.states[place].label : undefined;
 
 /** Result under the pointer: who won, or the parties with most seats. */
 function PlaceHover({
@@ -101,7 +116,8 @@ function PlaceHover({
 /** Results of an office other than the presidency: the country, a state or a city. */
 export default function ElectionsPage({ view }: { readonly view: ElectionView }) {
   const { office, uf } = view;
-  const { m } = useI18n();
+  const i18n = useI18n();
+  const { m } = i18n;
   const wide = useMediaQuery('(min-width: 960px)');
   const resultRef = useRef<HTMLElement>(null);
   const [chosen, setChosen] = useState<{ readonly key: string; readonly round: Round }>();
@@ -204,6 +220,31 @@ export default function ElectionsPage({ view }: { readonly view: ElectionView })
         ? mapCitySeats
         : mapCities;
 
+  const viewBox = uf ? stateMap.data?.viewBox : BRAZIL_MAP.viewBox;
+  // Loaded on tap, with the data on screen at that moment.
+  const getSharePicture = async (shown: Race) => {
+    const [{ officeContentFrom }, { officePicture }] = await Promise.all([
+      import('../share/office-content'),
+      import('../share/office-picture'),
+    ]);
+    const content = officeContentFrom(
+      {
+        office,
+        title,
+        race: shown,
+        country: !uf,
+        rounds: current?.races.length ?? 1,
+        viewBox,
+        shapes: shapes.map((shape) => ({ ...shape, center: centerOf(shape.place) })),
+        selected: city?.id,
+        mapTitle,
+        siteUrl: SITE_HOST,
+      },
+      i18n,
+    );
+    return officePicture(content, fullSiteUrl(i18n.locale));
+  };
+
   return (
     <>
       <Header subtitle={`${officeName} · ${year}`} />
@@ -253,13 +294,21 @@ export default function ElectionsPage({ view }: { readonly view: ElectionView })
                 </button>
               </div>
             ) : race ? (
-              <ResultPanel
-                key={`${roundKey}/${placeKey}/${race.round}`}
-                office={office}
-                race={race}
-                own={current?.own ?? true}
-                country={!uf || race.candidates.length + race.parties.length === 0}
-              />
+              <>
+                <ResultPanel
+                  key={`${roundKey}/${placeKey}/${race.round}`}
+                  office={office}
+                  race={race}
+                  own={current?.own ?? true}
+                  country={!uf || race.candidates.length + race.parties.length === 0}
+                />
+                {race.candidates.length + race.parties.length > 0 && (
+                  <ShareButton
+                    getPicture={() => getSharePicture(race)}
+                    label={m.share.place(title)}
+                  />
+                )}
+              </>
             ) : (
               <p className={styles.notice} aria-busy={loading}>
                 {loading ? m.site.loading : m.elections.noResult}
@@ -280,7 +329,7 @@ export default function ElectionsPage({ view }: { readonly view: ElectionView })
               <PartyMap
                 key={uf ?? 'br'}
                 title={mapTitle}
-                viewBox={(uf && stateMap.data?.viewBox) || BRAZIL_MAP.viewBox}
+                viewBox={viewBox ?? BRAZIL_MAP.viewBox}
                 shapes={shapes}
                 selected={city?.id}
                 describe={(id) => {
