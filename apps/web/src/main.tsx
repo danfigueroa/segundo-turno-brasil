@@ -2,11 +2,13 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { resultsQuery } from './api/use-results';
+import { Optional } from './components/Optional';
 import { I18nProvider } from './i18n/context';
 import type { I18n } from './i18n/i18n';
 import { loadI18n } from './i18n/load';
 import { readStoredLocale, resolveLocale } from './i18n/resolve-locale';
 import { Analytics } from './layout/Analytics';
+import { PageBoundary } from './layout/PageBoundary';
 import { parseElectionHash } from './lib/election-view';
 import { parseHash } from './lib/view';
 import { Site } from './Site';
@@ -26,13 +28,17 @@ const render = (i18n: I18n) =>
     <StrictMode>
       <I18nProvider initial={i18n}>
         <QueryClientProvider client={queryClient}>
-          <Site />
+          <PageBoundary>
+            <Site />
+          </PageBoundary>
         </QueryClientProvider>
       </I18nProvider>
       {/* Cookieless page views; only reports once deployed on Vercel. */}
-      <Suspense fallback={null}>
-        <Analytics />
-      </Suspense>
+      <Optional>
+        <Suspense fallback={null}>
+          <Analytics />
+        </Suspense>
+      </Optional>
     </StrictMode>,
   );
 
