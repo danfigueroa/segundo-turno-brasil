@@ -21,4 +21,3 @@ Só a página presidencial gerava imagem e vídeo, e o desenho era o anterior: a
 
 - As imagens também precisam ser levadas ao Claude Design.
 - O turno escolhido numa página de outro cargo aparece na imagem, mas não na URL: o link abre no turno que decidiu.
-- As capturas da apuração ao vivo no README ainda mostram o visual anterior, porque a apuração terminou.
