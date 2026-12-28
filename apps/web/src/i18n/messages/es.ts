@@ -298,6 +298,10 @@ const messages: Messages = {
     sourceFinal: (date: string, time: string) => `Fuente: TSE · ${date}, ${time}`,
     sourceLive: (time: string) => `Actualizado a las ${time} · Fuente: TSE`,
     leadsIn: (name: string) => `${name} lidera en`,
+    wonIn: (name: string) => `${name} ganó en`,
+    finalHeading: (place: string) => `Resultado de la 2.ª vuelta · ${place}`,
+    sheetFinal: (place: string, site: string) =>
+      `Resultado de la 2.ª vuelta en ${place}: míralo en ${site}`,
     states: (count: number) => (count === 1 ? '1 estado' : `${count} estados`),
     withDistrict: (states: string) => `${states} + DF`,
     district: 'Distrito Federal',

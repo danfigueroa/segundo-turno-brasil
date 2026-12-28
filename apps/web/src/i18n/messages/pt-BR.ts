@@ -357,6 +357,11 @@ export const ptBR = {
     sourceLive: (time: string) => `Atualizado às ${time} · Fonte: TSE`,
     /** Above a count of states, cities or countries: "Lula lidera em" / "12 estados". */
     leadsIn: (name: string) => `${name} lidera em`,
+    /** The same once the count is over: "Lula venceu em" / "13 estados". */
+    wonIn: (name: string) => `${name} venceu em`,
+    finalHeading: (place: string) => `Resultado do 2º turno · ${place}`,
+    sheetFinal: (place: string, site: string) =>
+      `Resultado do 2º turno em ${place}: veja em ${site}`,
     states: (count: number) => (count === 1 ? '1 estado' : `${count} estados`),
     /** The Federal District is not a state: "12 estados + DF", or just "Distrito Federal". */
     withDistrict: (states: string) => `${states} + DF`,

@@ -297,6 +297,10 @@ const messages: Messages = {
     sourceFinal: (date: string, time: string) => `Quelle: TSE · ${date}, ${time} Uhr`,
     sourceLive: (time: string) => `Aktualisiert um ${time} Uhr · Quelle: TSE`,
     leadsIn: (name: string) => `${name} führt in`,
+    wonIn: (name: string) => `${name} gewann in`,
+    finalHeading: (place: string) => `Ergebnis der Stichwahl · ${place}`,
+    sheetFinal: (place: string, site: string) =>
+      `Ergebnis der Stichwahl in ${place}: siehe ${site}`,
     states: (count: number) => (count === 1 ? '1 Bundesstaat' : `${count} Bundesstaaten`),
     withDistrict: (states: string) => `${states} + DF`,
     district: 'Bundesdistrikt',

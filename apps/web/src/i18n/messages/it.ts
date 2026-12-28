@@ -299,6 +299,10 @@ const messages: Messages = {
     sourceFinal: (date: string, time: string) => `Fonte: TSE · ${date}, ${time}`,
     sourceLive: (time: string) => `Aggiornato alle ${time} · Fonte: TSE`,
     leadsIn: (name: string) => `${name} in testa in`,
+    wonIn: (name: string) => `${name} ha vinto in`,
+    finalHeading: (place: string) => `Risultato del ballottaggio · ${place}`,
+    sheetFinal: (place: string, site: string) =>
+      `Risultato del ballottaggio in ${place}: vedi su ${site}`,
     states: (count: number) => (count === 1 ? '1 stato' : `${count} stati`),
     withDistrict: (states: string) => `${states} + DF`,
     district: 'Distretto Federale',
