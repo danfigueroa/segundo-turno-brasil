@@ -50,6 +50,7 @@ const messages: Messages = {
     regionVotes: 'votes in the region',
     leads: 'Leads',
     mostVoted: 'Most voted',
+    won: 'Elected',
     half: '50% of valid votes',
     difference: 'Margin',
     ahead: (name: string) => `${name} ahead`,

@@ -80,6 +80,8 @@ export const ptBR = {
     regionVotes: 'votos na região',
     leads: 'Lidera',
     mostVoted: 'Mais votado',
+    /** Whoever won the office; neutral on gender. */
+    won: 'Venceu',
     /** The 50% marker of the vote bar. */
     half: '50% dos votos válidos',
     difference: 'Diferença',

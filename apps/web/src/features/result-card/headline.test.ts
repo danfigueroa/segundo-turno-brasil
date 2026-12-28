@@ -203,3 +203,20 @@ describe('turnoutStats', () => {
     ]);
   });
 });
+
+describe('winner badge', () => {
+  const counted = (n: number) => {
+    const data = resultsResponse({ country: tally({ kind: 'country' }, 12_000, 12_400, n) });
+    return (selection: Parameters<typeof headlineOf>[1]) =>
+      headlineOf(data, selection, finalistsOf(data.country), pt).badge;
+  };
+
+  it('says who won the country only when the count is over', () => {
+    expect(counted(99)({ kind: 'country' })).toBe('Lidera');
+    expect(counted(100)({ kind: 'country' })).toBe('Venceu');
+  });
+
+  it('does not say anyone won a state: the office is national', () => {
+    expect(counted(100)({ kind: 'region', code: 'NE' })).not.toBe('Venceu');
+  });
+});

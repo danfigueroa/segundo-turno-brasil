@@ -18,6 +18,7 @@ import {
   type Selection,
 } from '../../lib/selection';
 import { stateLeads } from '../../lib/state-leads';
+import { winnerOf } from '../../lib/winner';
 
 export interface HeadlineColumn {
   readonly finalist: Finalist;
@@ -202,7 +203,11 @@ function tallyHeadline(
         : undefined,
       leads: lead?.leader.number === finalist.number,
     })),
-    badge: final ? m.result.mostVoted : m.result.leads,
+    badge: !final
+      ? m.result.leads
+      : selection.kind === 'country' && winnerOf(data, finalists)
+        ? m.result.won
+        : m.result.mostVoted,
     bar: [
       { key: 'first', tone: first?.hue ?? 'red', weight: first?.votes ?? 0 },
       { key: 'others', tone: 'others', weight: othersVotes },

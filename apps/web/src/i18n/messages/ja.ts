@@ -49,6 +49,7 @@ const messages: Messages = {
     regionVotes: '地方の票',
     leads: 'リード',
     mostVoted: '最多得票',
+    won: '当選',
     half: '有効票の50%',
     difference: '差',
     ahead: (name: string) => `${name}がリード`,
