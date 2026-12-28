@@ -44,6 +44,8 @@ type MapMode = 'lead' | 'abstention';
 export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
   const { m, f } = useI18n();
   const wide = useMediaQuery('(min-width: 960px)');
+  /** Nothing left to count: the titles stop saying that someone "leads". */
+  const final = countedPercentage(data.country) >= 100;
   const [chosenMode, setMode] = useState<MapMode>('lead');
 
   const areaName = (area: Area) => (area === 'abroad' ? m.places.abroad : STATES[area].name);
@@ -124,14 +126,14 @@ export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
     <section className={`card ${styles.card}`} aria-labelledby="map-title">
       <div className={styles.head}>
         <h2 id="map-title" className={styles.title}>
-          {mode === 'abstention' ? m.map.abstentionByState : m.map.leadByState}
+          {mode === 'abstention'
+            ? m.map.abstentionByState
+            : final
+              ? m.map.votedByState
+              : m.map.leadByState}
         </h2>
         <p className={styles.subtitle}>
-          {!anyLead
-            ? m.map.statesFill
-            : wide
-              ? m.map.clickState(m.places.abroad)
-              : m.map.tapState(m.places.abroad)}
+          {!anyLead ? m.map.statesFill : wide ? m.elections.hover : m.elections.tap}
         </p>
         {anyLead && (
           <div className={styles.modes} role="group" aria-label={m.map.modes}>
@@ -141,7 +143,7 @@ export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
               aria-pressed={mode === 'lead'}
               onClick={() => setMode('lead')}
             >
-              {m.map.lead}
+              {final ? m.result.mostVoted : m.map.lead}
             </button>
             <button
               type="button"
@@ -162,11 +164,12 @@ export function BrazilMap({ data, finalists, selection, onSelect }: Props) {
           role="group"
           aria-label={m.map.states}
         >
-          {STATE_CODES.map((code) => (
+          {STATE_CODES.map((code, index) => (
             <path
               key={code}
               d={BRAZIL_MAP.states[code].d}
               className={styles.state}
+              style={{ transitionDelay: `${index * 8}ms` }}
               {...statePath(code)}
             />
           ))}

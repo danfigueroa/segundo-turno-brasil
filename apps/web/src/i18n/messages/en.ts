@@ -68,11 +68,11 @@ const messages: Messages = {
     statesLed: (count: number) => (count === 1 ? 'Leads in 1 state' : `Leads in ${count} states`),
   },
   map: {
+    votedByState: 'Most voted in each state',
+    votedByCountry: 'Most voted in each country',
     leadByState: 'Who leads in each state',
     abstentionByState: 'Abstention in each state',
     statesFill: 'States take on color as the votes are counted.',
-    clickState: (abroad: string) => `Click a state or ${abroad}.`,
-    tapState: (abroad: string) => `Tap a state or ${abroad} to see the result.`,
     modes: 'Show on the map',
     lead: 'Who leads',
     abstention: 'Abstention',
@@ -89,8 +89,6 @@ const messages: Messages = {
     leadByCity: 'Who leads in each city',
     citiesFill: (state: string) =>
       `The municipalities of ${state} take on color as the votes are counted.`,
-    clickCity: 'Click a city to see the result.',
-    tapCity: 'Tap a city to see the result.',
     citiesOf: (state: string) => `Map of the municipalities of ${state}`,
     goToCity: 'Go to a city',
     pickCity: 'Or pick a city',

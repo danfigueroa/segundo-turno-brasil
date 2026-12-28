@@ -69,11 +69,11 @@ const messages: Messages = {
       count === 1 ? 'Lidera en 1 estado' : `Lidera en ${count} estados`,
   },
   map: {
+    votedByState: 'Los más votados en cada estado',
+    votedByCountry: 'Los más votados en cada país',
     leadByState: 'Quién lidera en cada estado',
     abstentionByState: 'Abstención en cada estado',
     statesFill: 'Los estados se colorean a medida que se escrutan las urnas.',
-    clickState: (abroad: string) => `Haz clic en un estado o en ${abroad}.`,
-    tapState: (abroad: string) => `Toca un estado o ${abroad} para ver el resultado.`,
     modes: 'Mostrar en el mapa',
     lead: 'Quién lidera',
     abstention: 'Abstención',
@@ -90,8 +90,6 @@ const messages: Messages = {
     leadByCity: 'Quién lidera en cada ciudad',
     citiesFill: (state: string) =>
       `Los municipios de ${state} se colorean a medida que se escrutan las urnas.`,
-    clickCity: 'Haz clic en una ciudad para ver el resultado.',
-    tapCity: 'Toca una ciudad para ver el resultado.',
     citiesOf: (state: string) => `Mapa de los municipios de ${state}`,
     goToCity: 'Ir a una ciudad',
     pickCity: 'O elige una ciudad',

@@ -70,12 +70,11 @@ const messages: Messages = {
       count === 1 ? 'Führt in 1 Bundesstaat' : `Führt in ${count} Bundesstaaten`,
   },
   map: {
+    votedByState: 'Meiste Stimmen in jedem Bundesstaat',
+    votedByCountry: 'Meiste Stimmen in jedem Land',
     leadByState: 'Wer in jedem Bundesstaat führt',
     abstentionByState: 'Nichtwähler in jedem Bundesstaat',
     statesFill: 'Die Bundesstaaten färben sich, sobald ausgezählt wird.',
-    clickState: (abroad: string) => `Klicken Sie auf einen Bundesstaat oder auf ${abroad}.`,
-    tapState: (abroad: string) =>
-      `Tippen Sie auf einen Bundesstaat oder auf ${abroad}, um das Ergebnis zu sehen.`,
     modes: 'Auf der Karte zeigen',
     lead: 'Wer führt',
     abstention: 'Nichtwähler',
@@ -92,8 +91,6 @@ const messages: Messages = {
     leadByCity: 'Wer in jeder Stadt führt',
     citiesFill: (state: string) =>
       `Die Gemeinden von ${state} färben sich, sobald ausgezählt wird.`,
-    clickCity: 'Klicken Sie auf eine Stadt, um das Ergebnis zu sehen.',
-    tapCity: 'Tippen Sie auf eine Stadt, um das Ergebnis zu sehen.',
     citiesOf: (state: string) => `Karte der Gemeinden von ${state}`,
     goToCity: 'Zu einer Stadt',
     pickCity: 'Oder eine Stadt wählen',

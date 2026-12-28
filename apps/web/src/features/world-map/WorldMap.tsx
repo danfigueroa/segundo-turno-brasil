@@ -1,5 +1,5 @@
 import type { AbroadResponse, ResultsResponse } from '@stb/contracts';
-import { CONTINENT_CODES, type ContinentCode } from '@stb/domain';
+import { CONTINENT_CODES, countedPercentage, type ContinentCode } from '@stb/domain';
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { HoverOutline, MapHover } from '../../components/MapHover';
@@ -112,7 +112,7 @@ export default function WorldMap({ data, abroad, finalists, selection, onSelect 
     <section className={`card ${mapStyles.card} ${styles.layout}`} aria-labelledby="map-title">
       <div className={mapStyles.head}>
         <h2 id="map-title" className={mapStyles.title}>
-          {m.map.leadByCountry}
+          {countedPercentage(data.country) >= 100 ? m.map.votedByCountry : m.map.leadByCountry}
         </h2>
         <p className={mapStyles.subtitle}>
           {!anyLead ? m.map.countriesFill : wide ? m.map.clickCountry : m.map.tapCountry}

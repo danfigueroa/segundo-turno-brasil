@@ -80,6 +80,13 @@
   outline: none;
 }
 
+/* On arrival, the map gains its colors state by state. */
+@starting-style {
+  .state[data-intensity] {
+    fill: var(--map-empty) !important;
+  }
+}
+
 .state[data-hue='red'][data-intensity='1'] {
   --tone: var(--red-1);
 }
@@ -335,7 +342,7 @@
 @media (min-width: 960px) {
   .card {
     grid-template-areas: 'head select' 'map map' 'legend legend';
-    grid-template-columns: 1fr minmax(220px, auto);
+    grid-template-columns: 1fr minmax(176px, auto);
     /* When the result card beside it is taller, the map takes the extra height. */
     grid-template-rows: auto 1fr auto;
     align-items: end;
@@ -350,12 +357,12 @@
   }
 
   .title {
-    font-size: 22px;
+    font-size: 20px;
     letter-spacing: -0.015em;
   }
 
   .subtitle {
-    font-size: 14px;
+    font-size: 13px;
   }
 
   .label {
@@ -363,6 +370,7 @@
   }
 
   .container {
+    max-width: 500px;
     align-self: center;
   }
 

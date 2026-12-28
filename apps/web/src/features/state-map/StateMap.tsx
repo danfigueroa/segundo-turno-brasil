@@ -1,5 +1,5 @@
 import type { ResultsResponse } from '@stb/contracts';
-import { STATES, type StateCode } from '@stb/domain';
+import { countedPercentage, STATES, type StateCode } from '@stb/domain';
 import { memo, useMemo, type MouseEvent } from 'react';
 import { HoverOutline, MapHover } from '../../components/MapHover';
 import { useI18n } from '../../i18n/i18n-context';
@@ -106,10 +106,14 @@ export default function StateMap({ data, uf, map, selection, cities, finalists, 
     <section className={`card ${mapStyles.card} ${styles.layout}`} aria-labelledby="map-title">
       <div className={mapStyles.head}>
         <h2 id="map-title" className={mapStyles.title}>
-          {m.map.leadByCity}
+          {countedPercentage(data.country) >= 100 ? m.elections.mapCityVotes : m.map.leadByCity}
         </h2>
         <p className={mapStyles.subtitle}>
-          {!anyLead ? m.map.citiesFill(STATES[uf].name) : wide ? m.map.clickCity : m.map.tapCity}
+          {!anyLead
+            ? m.map.citiesFill(STATES[uf].name)
+            : wide
+              ? m.elections.hover
+              : m.elections.tap}
         </p>
       </div>
 

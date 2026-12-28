@@ -106,11 +106,12 @@ export const ptBR = {
   },
   /** The maps of Brazil, of a state and of a continent. */
   map: {
+    /** Titles once the count is over: nobody wins a state, the office is national. */
+    votedByState: 'Os mais votados em cada estado',
+    votedByCountry: 'Os mais votados em cada país',
     leadByState: 'Quem lidera em cada estado',
     abstentionByState: 'Abstenção em cada estado',
     statesFill: 'Os estados ganham cor conforme as urnas são apuradas.',
-    clickState: (abroad: string) => `Clique em um estado ou em ${abroad}.`,
-    tapState: (abroad: string) => `Toque em um estado ou em ${abroad} para ver o resultado.`,
     modes: 'Mostrar no mapa',
     lead: 'Quem lidera',
     abstention: 'Abstenção',
@@ -128,8 +129,6 @@ export const ptBR = {
     leadByCity: 'Quem lidera em cada cidade',
     citiesFill: (state: string) =>
       `Os municípios de ${state} ganham cor conforme as urnas são apuradas.`,
-    clickCity: 'Clique em uma cidade para ver o resultado.',
-    tapCity: 'Toque em uma cidade para ver o resultado.',
     citiesOf: (state: string) => `Mapa dos municípios de ${state}`,
     goToCity: 'Ir para uma cidade',
     pickCity: 'Ou escolha uma cidade',
