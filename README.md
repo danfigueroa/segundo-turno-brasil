@@ -169,6 +169,7 @@ Publicado na Vercel. O `vercel.json` roda `pnpm build`, que gera `.vercel/output
 - [API](docs/api.md)
 - [Dados do TSE](docs/tse-data.md)
 - [Frontend](docs/frontend.md)
+- [Diretrizes de design](docs/design-guidelines.md)
 - [Decisões de arquitetura (ADRs)](docs/adr/)
 
 ## Aviso
