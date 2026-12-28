@@ -7,7 +7,7 @@ interface Props {
   /** Status pill and, on wide screens, the round tabs; the language picker comes last. */
   readonly children?: ReactNode;
   /** What is on screen, when it is not the presidential election. */
-  readonly subtitle?: string;
+  readonly subtitle?: string | undefined;
 }
 
 /** Brand mark: the flag's yellow rhombus and white globe on a green tile. */

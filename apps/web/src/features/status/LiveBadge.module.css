@@ -56,6 +56,13 @@
   }
 }
 
+/* On phones it would wrap the header, and the result card already says "100% apurado". */
+@media (max-width: 479px) {
+  .badge[data-status='final'] {
+    display: none;
+  }
+}
+
 @media (min-width: 960px) {
   .badge {
     padding: 8px 12px;

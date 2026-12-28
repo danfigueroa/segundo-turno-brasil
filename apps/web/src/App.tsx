@@ -1,4 +1,4 @@
-import { STATES, type Round } from '@stb/domain';
+import { countedPercentage, STATES, type Round } from '@stb/domain';
 import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { useAbroad } from './api/abroad';
@@ -183,6 +183,8 @@ export function App() {
 
   const { selection } = view;
   // Before the runoff count starts there is nothing to break down by scope.
+  // Closed for good: the header stops promising a live count.
+  const finished = countedPercentage(data.country) >= 100;
   const waiting = data.round === 2 && data.country.sections.counted === 0;
 
   // Embedded in another site: only the result (or the countdown) and a link to the site.
@@ -224,7 +226,7 @@ export function App() {
 
   return (
     <>
-      <Header>
+      <Header subtitle={finished ? `${i18n.m.elections.offices.presidente} · 2026` : undefined}>
         <LiveBadge round={round} country={data.country} />
         {wide && <RoundTabs round={round} onChange={changeRound} compact />}
       </Header>
