@@ -1,0 +1,87 @@
+.nav {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+}
+
+.links {
+  display: none;
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pickerLabel {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.select {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--control-border);
+  border-radius: 14px;
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+@media (min-width: 960px) {
+  .nav {
+    padding: 12px 24px 0;
+  }
+
+  .picker {
+    display: none;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .year {
+    margin-right: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    color: var(--text-primary);
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 150ms ease;
+  }
+
+  .link[aria-current] {
+    background: var(--brand);
+    color: var(--on-strong);
+    font-weight: 700;
+  }
+}
+
+@media (min-width: 960px) and (hover: hover) {
+  .link:not([aria-current]):hover {
+    background: var(--surface-sunken);
+  }
+}

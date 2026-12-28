@@ -6,6 +6,8 @@ import styles from './Layout.module.css';
 interface Props {
   /** Status pill and, on wide screens, the round tabs; the language picker comes last. */
   readonly children?: ReactNode;
+  /** What is on screen, when it is not the presidential election. */
+  readonly subtitle?: string;
 }
 
 /** Brand mark: the flag's yellow rhombus and white globe on a green tile. */
@@ -19,7 +21,7 @@ export function Logo({ className }: { readonly className?: string | undefined })
   );
 }
 
-export function Header({ children }: Props) {
+export function Header({ children, subtitle }: Props) {
   const { m } = useI18n();
   return (
     <header className={styles.header}>
@@ -30,8 +32,8 @@ export function Header({ children }: Props) {
           <div>
             <div className={styles.title}>{m.site.name}</div>
             <div className={styles.subtitle}>
-              {m.site.subtitle}
-              <span className={styles.subtitleWide}>{m.site.subtitleWide}</span>
+              {subtitle ?? m.site.subtitle}
+              {!subtitle && <span className={styles.subtitleWide}>{m.site.subtitleWide}</span>}
             </div>
           </div>
         </div>
