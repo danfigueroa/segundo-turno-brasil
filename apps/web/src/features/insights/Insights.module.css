@@ -111,6 +111,12 @@
     gap: 24px;
   }
 
+  /* Tall, with a row per state: the shorter comparisons stack beside it. */
+  .grid > .tall {
+    grid-row: span 2;
+    align-self: start;
+  }
+
   /* The first round has a single card: give it the full width. */
   .grid > :only-child {
     grid-column: 1 / -1;

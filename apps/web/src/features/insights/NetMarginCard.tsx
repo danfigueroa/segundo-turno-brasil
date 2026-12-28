@@ -35,7 +35,7 @@ export function NetMarginCard({ data, selection, finalists, onSelect }: Props) {
   const ahead = total >= 0 ? first : second;
 
   return (
-    <section className={`card ${shell.card}`} aria-labelledby="margins-title">
+    <section className={`card ${shell.card} ${shell.tall}`} aria-labelledby="margins-title">
       <div className={shell.head}>
         <h2 id="margins-title" className={shell.title}>
           {m.insights.margins}
