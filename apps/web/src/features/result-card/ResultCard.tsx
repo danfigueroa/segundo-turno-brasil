@@ -30,7 +30,7 @@ interface Props {
 
 /**
  * Headline of the selection: where we are (breadcrumbs), both finalists side by side, the
- * vote bar with the 50% marker, three key figures and the share action.
+ * vote bar with the 50% marker, the key figures and the share action.
  */
 export function ResultCard({
   data,
@@ -44,50 +44,48 @@ export function ResultCard({
 }: Props) {
   const i18n = useI18n();
   const headline = headlineOf(data, selection, finalists, i18n, countries, cities);
-  const crumbs = breadcrumbsOf(selection, i18n, cities, countries);
+  // The place on screen is the title right below: only the wider ones are links.
+  const ancestors = breadcrumbsOf(selection, i18n, cities, countries).filter(
+    (crumb) => !isSameSelection(crumb.target, selection),
+  );
   const total = headline.bar.reduce((sum, s) => sum + s.weight, 0);
 
   return (
     <section ref={ref} className={`card ${styles.card}`} aria-labelledby="result-title">
-      <div className={styles.top}>
-        <nav aria-label={i18n.m.result.crumbs} className={styles.crumbs}>
-          {crumbs.map((crumb, index) => {
-            const current = isSameSelection(crumb.target, selection);
-            return (
-              // A city can share its state's name (São Paulo › São Paulo).
-              <span key={index} className={styles.crumb}>
-                {index > 0 && (
-                  <span className={styles.separator} aria-hidden="true">
-                    ›
-                  </span>
-                )}
-                <button
-                  type="button"
-                  className={styles.crumbButton}
-                  aria-current={current ? 'location' : undefined}
-                  onClick={() => onSelect(crumb.target)}
-                >
-                  {crumb.label}
-                </button>
-              </span>
-            );
-          })}
-        </nav>
-        <span className={styles.counted}>
-          {i18n.m.common.counted(i18n.f.counted(headline.counted))}
-        </span>
-      </div>
-
       <div className={styles.heading}>
-        <div className={styles.eyebrow}>{headline.eyebrow}</div>
+        {ancestors.length > 0 && (
+          <nav aria-label={i18n.m.result.crumbs} className={styles.crumbs}>
+            {ancestors.map((crumb) => (
+              <button
+                key={crumb.label}
+                type="button"
+                className={styles.crumb}
+                onClick={() => onSelect(crumb.target)}
+              >
+                {crumb.label}
+              </button>
+            ))}
+          </nav>
+        )}
         <h1 id="result-title" className={styles.title}>
           {headline.title}
         </h1>
+        <div className={styles.subtitle}>
+          <span>{headline.eyebrow}</span>
+          <span className={styles.counted}>
+            {i18n.m.common.counted(i18n.f.counted(headline.counted))}
+          </span>
+        </div>
       </div>
 
       <div className={styles.columns}>
         {headline.columns.map((column) => (
-          <Column key={column.finalist.number} column={column} badge={headline.badge} />
+          <Column
+            key={column.finalist.number}
+            column={column}
+            badge={headline.badge}
+            won={headline.badge === i18n.m.result.won}
+          />
         ))}
       </div>
 
@@ -109,17 +107,15 @@ export function ResultCard({
         <div className={styles.barLabel}>{headline.barLabel}</div>
       </div>
 
-      {[headline.stats, headline.turnoutStats].map((row) => (
-        <dl key={row[0]?.label} className={styles.stats}>
-          {row.map((stat) => (
-            <div key={stat.label} className={styles.stat}>
-              <dt>{stat.label}</dt>
-              <dd className={styles.statValue}>{stat.value}</dd>
-              {stat.note && <dd className={styles.statNote}>{stat.note}</dd>}
-            </div>
-          ))}
-        </dl>
-      ))}
+      <dl className={styles.stats}>
+        {[...headline.stats, ...headline.turnoutStats].map((stat) => (
+          <div key={stat.label} className={styles.stat}>
+            <dt>{stat.label}</dt>
+            <dd className={styles.statValue}>{stat.value}</dd>
+            {stat.note && <dd className={styles.statNote}>{stat.note}</dd>}
+          </div>
+        ))}
+      </dl>
 
       {headline.others.length > 0 && (
         <div className={styles.others}>
@@ -145,7 +141,14 @@ export function ResultCard({
   );
 }
 
-function Column({ column, badge }: { readonly column: HeadlineColumn; readonly badge: string }) {
+interface ColumnProps {
+  readonly column: HeadlineColumn;
+  readonly badge: string;
+  /** Whether the badge announces who won the office, not just who has more votes. */
+  readonly won: boolean;
+}
+
+function Column({ column, badge, won }: ColumnProps) {
   const { f } = useI18n();
   const { finalist, value, note, states, leads } = column;
   return (
@@ -154,7 +157,11 @@ function Column({ column, badge }: { readonly column: HeadlineColumn; readonly b
         <CandidateAvatar finalist={finalist} className={styles.avatar} />
         <span className={styles.nameBlock}>
           <span className={styles.name}>{finalist.name}</span>
-          {leads && <span className={styles.badge}>{badge}</span>}
+          {leads && (
+            <span className={styles.badge} data-won={won || undefined}>
+              {badge}
+            </span>
+          )}
         </span>
       </div>
       <AnimatedNumber className={styles.value} value={value} format={f.percent} />

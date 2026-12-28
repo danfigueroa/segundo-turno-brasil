@@ -2,78 +2,60 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 8px 20px 20px;
+  padding: 20px;
   min-width: 0;
   scroll-margin-top: 84px;
 }
 
-.top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 0 -4px -10px;
+.heading {
+  display: grid;
+  gap: 4px;
 }
 
 .crumbs {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  min-width: 0;
+  margin: -4px 0 -6px;
 }
 
 .crumb {
-  display: flex;
-  align-items: center;
-}
-
-.separator {
-  padding: 0 2px;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-.crumbButton {
   min-height: 44px;
-  padding: 0 4px;
+  padding: 0 6px 0 0;
   border: 0;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--brand-text);
   cursor: pointer;
 }
 
-.crumbButton[aria-current] {
-  font-weight: 800;
-  color: var(--text-primary);
-}
-
-.counted {
-  flex: none;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--brand-text);
-}
-
-.heading {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.eyebrow {
-  font-size: 12px;
-  font-weight: 600;
+.crumb::after {
+  content: '›';
+  margin-left: 6px;
   color: var(--text-secondary);
 }
 
 .title {
   margin: 0;
-  font-size: 28px;
+  font-size: clamp(28px, 7vw, 40px);
   font-weight: 800;
   letter-spacing: -0.025em;
-  line-height: 1.15;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.counted {
+  font-weight: 700;
+  color: var(--brand-text);
 }
 
 .columns {
@@ -152,15 +134,17 @@
 .badge {
   grid-area: badge;
   justify-self: start;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: var(--flag-yellow);
-  color: #0f1a14;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  font-size: 13px;
+  font-weight: 700;
   white-space: nowrap;
+}
+
+.badge[data-won] {
+  background: var(--brand);
+  color: var(--on-strong);
 }
 
 .value {
@@ -239,25 +223,24 @@
   color: var(--text-secondary);
 }
 
+/* Two per line on phones, where three columns broke the labels. */
 .stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
   margin: 0;
   padding-top: 16px;
   border-top: 1px solid var(--divider);
 }
 
 .stat {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+  display: grid;
+  align-content: start;
   min-width: 0;
 }
 
 .stat dt {
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -266,13 +249,13 @@
 }
 
 .statValue {
-  font-size: 17px;
+  font-size: 19px;
   font-weight: 800;
+  letter-spacing: -0.01em;
 }
 
 .statNote {
-  font-size: 11px;
-  font-weight: 500;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -340,27 +323,9 @@
 
 @media (min-width: 960px) {
   .card {
-    gap: 22px;
-    padding: 16px 28px 28px;
+    gap: 28px;
+    padding: 28px;
     border-radius: 24px;
-  }
-
-  .crumbButton {
-    font-size: 14px;
-  }
-
-  .counted {
-    font-size: 13px;
-  }
-
-  .eyebrow {
-    font-size: 13px;
-  }
-
-  .title {
-    font-size: 36px;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
   }
 
   .columns {
@@ -390,8 +355,6 @@
 
   .badge {
     margin-top: 2px;
-    padding: 3px 7px;
-    font-size: 10px;
   }
 
   .avatar {
@@ -432,17 +395,13 @@
   }
 
   .stats {
-    gap: 16px;
-    padding-top: 20px;
-  }
-
-  .stat dt,
-  .statNote {
-    font-size: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px 16px;
+    padding-top: 28px;
   }
 
   .statValue {
-    font-size: 22px;
+    font-size: 21px;
   }
 
   .other {
