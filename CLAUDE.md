@@ -57,6 +57,7 @@ resultados.tse.jus.br (JSON público do TSE)
 - **Cota do CDN (ADR 0031):** os parâmetros da API são estritos (`400` para desconhecidos, `uf`/`scope` em minúsculas); cada instância reaproveita o que buscou por 10–30s (`reuseForMs`); o histórico é gravado depois da resposta (`waitUntil`).
 - **Deploy:** `pnpm build` gera `.vercel/output` (Build Output API v3) via `scripts/build-vercel-output.mjs`. Nova função = registrar em `FUNCTIONS` nesse script (ADR 0003). As funções rodam em `gru1` (São Paulo), perto do TSE (ADR 0015).
 - **Eleições encerradas (ADR 0032):** com `DATA_SOURCE=tse`, os códigos arquivados (6257 e 6258) saem de `apps/api/src/adapters/archive`, sem consultar o TSE, com cache de 1h e sem gravar histórico. Os outros cargos são JSON estático em `apps/web/public/data/<ano>/<cargo>/`. Ambos gerados por `archive:build`, que falha se os votos não somarem.
+- **Aba aberta durante uma publicação (ADR 0037):** arquivo inexistente responde `404` sem cache; `layout/PageBoundary.tsx` recarrega a página se saiu versão nova ou mostra um aviso com "Recarregar". Extras dispensáveis ficam em `components/Optional.tsx`.
 - **Domínio (ADR 0027):** produção em `eleicao.danielfigueroa.dev`, um subdomínio apontado para a Vercel; `segundo-turno-brasil.vercel.app` continua respondendo. Não documentar detalhes de DNS, provedores nem credenciais: o repositório é público.
 
 ### Arquitetura limpa (ports & adapters)

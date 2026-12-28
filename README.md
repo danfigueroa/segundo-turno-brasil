@@ -82,6 +82,7 @@ Imagem e vídeo vão pela folha de compartilhamento nativa (Instagram, WhatsApp�
 - **Confiável na noite da eleição:**
   - durante a apuração, o placar se atualiza sozinho a cada 60 segundos, e o navegador não baixa nada quando os dados não mudaram;
   - o CDN absorve o tráfego, e a API só consulta o TSE quando o cache expira;
+  - uma aba aberta se recarrega sozinha se o site ganhar uma versão nova;
   - se o TSE oscilar, o site continua mostrando o último dado bom com o horário dele;
   - eleições encerradas ficam guardadas no projeto e não dependem do TSE.
 - **Leve e acessível:** cerca de 121 KB de JS inicial (gzip), com orçamento verificado no CI. Os mapas carregam sob demanda, o mapa navega por teclado, há contraste AA e o site respeita `prefers-reduced-motion`.
