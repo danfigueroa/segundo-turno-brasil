@@ -5,12 +5,13 @@
   gap: 10px;
   min-height: 52px;
   margin-top: auto;
-  padding: 0 20px;
+  padding: 0 12px;
   border: 0;
   border-radius: 14px;
   background: var(--brand);
   color: #ffffff;
   font-size: 16px;
+  letter-spacing: -0.01em;
   font-weight: 700;
   cursor: pointer;
 }
