@@ -79,6 +79,11 @@ describe('ElectionsPage', () => {
     for (const id of ids) expect(id).toMatch(/^[\w-]+$/);
   });
 
+  it('offers to share the place on screen', async () => {
+    const { card } = await open('#/2026/governador/am', 'Amazonas');
+    expect(within(card()).getByRole('button', { name: 'Compartilhar Amazonas' })).toBeEnabled();
+  });
+
   it('isolates one party on the map', async () => {
     const { container } = await open('#/2026/governador', 'Brasil');
     const legend = screen.getByRole('group', { name: /Escolha um partido/ });
