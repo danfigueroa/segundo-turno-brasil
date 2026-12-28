@@ -49,12 +49,12 @@ const SECURITY_HEADERS = {
  */
 const PUBLIC_FILE_CACHE = 'public, max-age=86400';
 
-/** Body of an unknown `/api/*` path. */
-const API_NOT_FOUND = 'api-404.json';
+/** Body of an unknown `/api/*` path or of a missing file. */
+const NOT_FOUND = 'api-404.json';
 
 await rm(OUTPUT, { recursive: true, force: true });
 await cp('apps/web/dist', `${OUTPUT}/static`, { recursive: true });
-await writeJson(`${OUTPUT}/static/${API_NOT_FOUND}`, { error: 'Not found' });
+await writeJson(`${OUTPUT}/static/${NOT_FOUND}`, { error: 'Not found' });
 
 for (const [route, entry] of Object.entries(FUNCTIONS)) {
   const dir = `${OUTPUT}/functions/${route}.func`;
@@ -95,10 +95,12 @@ await writeJson(`${OUTPUT}/config.json`, {
       continue: true,
     },
     { handle: 'filesystem' },
+    // Nothing here is a page. Answering a missing file with index.html would let a browser
+    // that loads the site in the middle of a deploy keep that HTML as the script for a year.
     {
-      src: '/api/(.*)',
+      src: '/(api|assets|data|candidates)/(.*)',
       status: 404,
-      dest: `/${API_NOT_FOUND}`,
+      dest: `/${NOT_FOUND}`,
       headers: { 'cache-control': 'no-store' },
     },
     { src: '/(.*)', dest: '/index.html' },
