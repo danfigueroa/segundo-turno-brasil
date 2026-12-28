@@ -90,7 +90,7 @@ await writeJson(`${OUTPUT}/config.json`, {
       continue: true,
     },
     {
-      src: '/(candidates/.*|favicon\\.svg|og\\.png)',
+      src: '/(candidates/.*|data/.*|favicon\\.svg|og\\.png)',
       headers: { 'cache-control': PUBLIC_FILE_CACHE },
       continue: true,
     },
