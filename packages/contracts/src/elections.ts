@@ -61,7 +61,12 @@ export const electionStateSchema = z.object({
   /** Names as the TSE writes them, by IBGE code. */
   names: z.record(ibge, text),
   /** Votes by city of the state's races, one record per round. */
-  votes: z.optional(z.record(z.enum(['1', '2']), z.optional(z.record(ibge, cityVotes)))),
+  votes: z.optional(
+    z.object({
+      1: z.optional(z.record(ibge, cityVotes)),
+      2: z.optional(z.record(ibge, cityVotes)),
+    }),
+  ),
   /** The city's own races (mayors and councils). */
   cityRaces: z.optional(z.record(ibge, z.array(raceSchema))),
 });
