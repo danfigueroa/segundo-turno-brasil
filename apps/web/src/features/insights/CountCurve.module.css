@@ -40,7 +40,7 @@
 .yAxis {
   position: relative;
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 .yAxis span {
@@ -120,7 +120,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 @media (min-width: 960px) {

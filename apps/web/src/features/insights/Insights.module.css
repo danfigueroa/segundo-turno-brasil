@@ -42,7 +42,7 @@
   margin: 0;
   padding: 0 4px;
   font-size: 12px;
-  color: var(--text-muted);
+  color: var(--text-secondary);
 }
 
 /* Two key figures side by side, as in the result card. */
