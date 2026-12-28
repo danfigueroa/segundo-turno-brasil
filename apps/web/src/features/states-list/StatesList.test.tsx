@@ -23,6 +23,9 @@ describe('StatesList', () => {
     );
     const bahia = screen.getByRole('button', { name: /Bahia/ });
     expect(within(bahia).getByText('Lula +40,0')).toBeInTheDocument();
+    // The share never comes without its votes.
+    expect(within(bahia).getByText('700 votos')).toBeInTheDocument();
+    expect(within(bahia).getByText('300 votos')).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(27);
 
     const toggle = screen.getByRole('button', { name: 'Ver os 27 estados' });
