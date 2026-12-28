@@ -143,7 +143,7 @@ Regras:
 - **% de seções apuradas** sempre visível no card de resultado ("100% apurado" abaixo do título e o número-chave "Seções apuradas"), como no design.
 - Polling via TanStack Query (60s, ADR 0028), pausado quando a aba está oculta. Ele para com a abrangência 100% apurada e fica em 120s antes das 17h de 25/10 e no embed, que também pausa fora da tela. Consultas ao vivo têm `staleTime` de 45s e uma nova tentativa só (`api/polling.ts`, ADR 0031).
 - Acessibilidade: paleta segura para daltônicos, contraste AA, sempre exibir rótulos/percentuais (nunca só cor), mapa navegável por teclado, lista por estado, `prefers-reduced-motion` respeitado. Só tema claro, com as cores exatas do desenho (ADR 0007).
-- **Orçamento:** JS inicial ≈ 120 KB gzip (≈ 124 KB com os textos em pt-BR, ADR 0030), somando o `index` e os chunks que ele importa estaticamente (malhas municipais e mapas por continente ficam em chunks sob demanda). Hoje ≈ 116 KB; `pnpm size` falha acima de 124 KiB, também no CI (ADR 0005). Nada de bibliotecas pesadas no bundle inicial.
+- **Orçamento:** JS inicial ≈ 120 KB gzip (≈ 124 KB com os textos em pt-BR, ADR 0030), somando o `index` e os chunks que ele importa estaticamente (malhas municipais e mapas por continente ficam em chunks sob demanda). Hoje ≈ 121 KB; `pnpm size` falha acima de 124 KiB, também no CI (ADR 0005). Nada de bibliotecas pesadas no bundle inicial.
 - **Primeiro paint (ADR 0021):** o build pré-renderiza a tela de carregamento (`layout/LoadingScreen.tsx`, via `src/shell.tsx` e `scripts/prerender-shell.ts`) no `index.html` e faz preload da fonte; listas por cidade e por país e o Vercel Analytics carregam sob demanda; tocar numa UF já baixa a malha municipal dela.
 
 ## Mobile first (requisito crítico)
@@ -223,7 +223,7 @@ Pendente:
 - Revisão das traduções por falantes nativos (em especial o japonês) e levar o seletor de idioma ao Claude Design.
 - `GET /api/og` (prévia de links com o placar atual), se valer a pena apesar do cache das redes (ADR 0018).
 - Pinch-zoom/pan do mapa no mobile.
-- Testes e2e (Playwright) em viewports de celular; repetir o Lighthouse a cada mudança grande (28/12/2026, modo celular: 97 a 99 na página presidencial).
+- Testes e2e (Playwright) em viewports de celular; repetir o Lighthouse a cada mudança grande (28/12/2026, modo celular: 99 a 100 em desempenho, 100 nas demais notas).
 - Primeiro deploy de Preview: conferir `x-vercel-cache` e compressão (checklist em `docs/architecture.md`).
 
 ## Regras de trabalho (OBRIGATÓRIAS)
