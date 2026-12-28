@@ -267,7 +267,7 @@ export default function ElectionsPage({ view }: { readonly view: ElectionView })
             )}
           </section>
 
-          <section className={`card ${styles.card} ${styles.mapCard}`} aria-labelledby="map-title">
+          <section className={`card ${styles.card}`} aria-labelledby="map-title">
             <div>
               <h2 id="map-title" className={styles.mapTitle}>
                 {mapTitle}

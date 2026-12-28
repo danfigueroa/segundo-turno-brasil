@@ -285,13 +285,6 @@
     border-radius: 24px;
   }
 
-  /* Stays in view next to a long list of candidates. */
-  .mapCard {
-    position: sticky;
-    top: 24px;
-    align-self: flex-start;
-  }
-
   .mapTitle,
   .heading {
     font-size: 20px;

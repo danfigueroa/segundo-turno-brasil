@@ -39,7 +39,7 @@
   .top {
     flex-direction: row;
     flex-wrap: wrap;
-    align-items: stretch;
+    align-items: flex-start;
     gap: 24px;
   }
 
@@ -51,6 +51,9 @@
   .top > :last-child {
     flex: 1.15 1 520px;
     min-width: 0;
+    /* The map stays in view next to a long list of candidates. */
+    position: sticky;
+    top: 92px;
   }
 }
 
